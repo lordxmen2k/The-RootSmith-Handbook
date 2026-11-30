@@ -1,0 +1,38 @@
+{
+  "pool": [
+    "retro sci-fi pulp",
+    "minimalist geometric",
+    "vaporwave",
+    "blueprint / technical drawing",
+    "watercolour",
+    "art deco",
+    "cyberpunk neon",
+    "vintage NASA poster",
+    "Swiss / International style",
+    "paper-cut layers",
+    "holographic gradient",
+    "woodcut / linocut",
+    "isometric 3D",
+    "ink and line art"
+  ],
+  "draw_seed": 435085905865830457,
+  "draw_order": [
+    "blueprint / technical drawing",
+    "ink and line art",
+    "retro sci-fi pulp",
+    "Swiss / International style",
+    "cyberpunk neon",
+    "paper-cut layers",
+    "vaporwave",
+    "minimalist geometric",
+    "art deco",
+    "isometric 3D",
+    "woodcut / linocut",
+    "watercolour",
+    "holographic gradient",
+    "vintage NASA poster"
+  ],
+  "first_draw": "blueprint / technical drawing",
+  "redraw": null,
+  "note": "The draw is at random from the fixed fourteen-item house pool. The first draw is recorded whether or not it is used."
+}
