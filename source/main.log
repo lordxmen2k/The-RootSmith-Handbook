@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex 2026.11.27)  30 NOV 2026 16:53
+This is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex 2026.11.27)  30 NOV 2026 17:16
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1850,117 +1850,117 @@ tic policy
 
 ] (./chapters/ch01.tex [1
 
-] [2]
+]
 Chapter 1.
-[3
+[2
 
-] [4]
+] [3]
 File: ../figures/fig_permissions.pdf Graphic file (type pdf)
 <use ../figures/fig_permissions.pdf>
- [5] [6]
-Underfull \hbox (badness 1052) in paragraph at lines 150--160
+ [4] [5]
+Underfull \hbox (badness 1052) in paragraph at lines 149--159
 \TU/Outfit(0)/m/n/10.95 tying attestation to a secure channel; the RATS archite
 cture
  []
 
 
-Underfull \hbox (badness 1297) in paragraph at lines 191--191
+Underfull \hbox (badness 1297) in paragraph at lines 190--190
 []|\TU/Outfit(0)/m/n/10 You forge a root; only
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 191--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--190
 \TU/Outfit(0)/m/n/10 software you control
  []
 
 
-Underfull \hbox (badness 3884) in paragraph at lines 191--191
+Underfull \hbox (badness 3884) in paragraph at lines 190--190
 []|\TU/Outfit(0)/m/n/10 Browser or OS trust
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 191--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--190
 []|\TU/Outfit(0)/m/n/10 The root list decides
  []
 
 
-Underfull \hbox (badness 2762) in paragraph at lines 191--191
+Underfull \hbox (badness 2762) in paragraph at lines 190--190
 \TU/Outfit(0)/m/n/10 chor is pinned in your
  []
 
 
-Underfull \hbox (badness 3547) in paragraph at lines 191--191
+Underfull \hbox (badness 3547) in paragraph at lines 190--190
 \TU/Outfit(0)/m/n/10 promised host defeats
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 191--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--190
 []|\TU/Outfit(0)/m/n/10 Out of scope; Root-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 191--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--190
 \TU/Outfit(0)/m/n/10 Smith authenticates
  []
 
 
-Underfull \hbox (badness 3746) in paragraph at lines 191--191
+Underfull \hbox (badness 3746) in paragraph at lines 190--190
 []|\TU/Outfit(0)/m/n/10 Ledger or consensus
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 191--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--190
 []|\TU/Outfit(0)/m/n/10 Not usually present;
  []
 
 
-Underfull \hbox (badness 2941) in paragraph at lines 191--191
+Underfull \hbox (badness 2941) in paragraph at lines 190--190
 \TU/Outfit(0)/m/n/10 where used, it is pro-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 191--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--190
 []|\TU/Outfit(0)/m/n/10 None; Certificate
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 191--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--190
 \TU/Outfit(0)/m/n/10 Transparency already
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 191--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--190
 \TU/Outfit(0)/m/n/10 provides the append-
  []
 
 
-Underfull \hbox (badness 7631) in paragraph at lines 191--191
+Underfull \hbox (badness 7631) in paragraph at lines 190--190
 []|\TU/Outfit(0)/m/n/10 Commercial HSM or
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 191--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--190
 \TU/DejaVuSansMono(0)/m/n/10 tody \TU/Outfit(0)/m/n/10 interface is the
  []
 
 
-Underfull \hbox (badness 2828) in paragraph at lines 191--191
+Underfull \hbox (badness 2828) in paragraph at lines 190--190
 \TU/Outfit(0)/m/n/10 seam where hardware
  []
 
-[7] [8]
-Underfull \hbox (badness 1122) in paragraph at lines 215--218
+[6] [7]
+Underfull \hbox (badness 1122) in paragraph at lines 214--217
 []\TU/Outfit(0)/b/n/10.95 If you serve the public web. \TU/Outfit(0)/m/n/10.95 
 A certificate your own root signed
  []
 
-[9]
-Underfull \hbox (badness 1168) in paragraph at lines 262--264
+[8]
+Underfull \hbox (badness 1168) in paragraph at lines 261--263
 []\TU/Outfit(0)/b/n/10 “A blockchain PKI would remove the certificate authority
  en-
  []
 
-) (./chapters/ch02.tex [10]
+) (./chapters/ch02.tex [9]
 Chapter 2.
 
 Underfull \hbox (badness 1033) in paragraph at lines 32--36
@@ -1968,7 +1968,7 @@ Underfull \hbox (badness 1033) in paragraph at lines 32--36
 
  []
 
-[11
+[10
 
 ]
 File: ../figures/fig_quantum_cost.pdf Graphic file (type pdf)
@@ -1985,13 +1985,13 @@ LaTeX Font Info:    Font shape `TU/FiraMath-Regular.otf(2)/b/n' will be
 (Font)              scaled to size 9.00096pt on input line 72.
 LaTeX Font Info:    Font shape `TU/FiraMath-Regular.otf(3)/b/n' will be
 (Font)              scaled to size 8.99904pt on input line 72.
- [12] [13]
+ [11] [12]
 Underfull \hbox (badness 1320) in paragraph at lines 122--127
 \TU/Outfit(0)/m/n/10.95 On 27 October 2026 NIST published IR 8547[], \TU/Outfit
 (0)/m/it/10.95 Transition to Post-
  []
 
-[14]
+[13]
 Underfull \hbox (badness 10000) in paragraph at lines 154--154
 []|\TU/Outfit(0)/b/n/10 What re-
  []
@@ -2057,59 +2057,59 @@ Underfull \hbox (badness 10000) in alignment at lines 186--186
 [][][] 
  []
 
-[15] [16]
+[14] [15]
 File: ../figures/fig_migration.pdf Graphic file (type pdf)
 <use ../figures/fig_migration.pdf>
- [17]
+ [16]
 Underfull \hbox (badness 1308) in paragraph at lines 269--271
 []\TU/Outfit(0)/m/n/10 Two mechanisms are exposed: key agreement and signatures
 .
  []
 
-[18]) (./chapters/ch03.tex [19] [20
+[17]) (./chapters/ch03.tex [18] [19
 
-] [21]
+]
 Chapter 3.
-[22
+[20
 
 ]
 File: ../figures/fig_lattice.pdf Graphic file (type pdf)
 <use ../figures/fig_lattice.pdf>
- [23] [24]
-Underfull \hbox (badness 1215) in paragraph at lines 121--130
+ [21] [22]
+Underfull \hbox (badness 1215) in paragraph at lines 120--129
 \TU/Outfit(1)/m/n/10.95 a structured one built from polynomials. Work in the ri
 ng $[][] []
  []
 
 
-Underfull \hbox (badness 10000) in alignment at lines 148--148
+Underfull \hbox (badness 10000) in alignment at lines 147--147
 [][][][][][] 
  []
 
-[25] [26]
-Underfull \hbox (badness 10000) in alignment at lines 238--238
+[23] [24]
+Underfull \hbox (badness 10000) in alignment at lines 237--237
 [][][][][] 
  []
 
-[27] [28]
-Underfull \hbox (badness 1237) in paragraph at lines 290--295
+[25] [26]
+Underfull \hbox (badness 1237) in paragraph at lines 289--294
 \TU/Outfit(1)/m/n/10 FIPS 203’s own note recommends the strongest parameter set
 
  []
 
-) (./chapters/ch04.tex [29]
+) (./chapters/ch04.tex [27]
 Chapter 4.
-[30
+[28
 
 ]
 File: ../figures/fig_slh_tree.pdf Graphic file (type pdf)
 <use ../figures/fig_slh_tree.pdf>
- [31] [32]
+ [29] [30]
 Underfull \hbox (badness 10000) in alignment at lines 157--157
 [][][][] 
  []
 
-[33]
+[31]
 Underfull \hbox (badness 10000) in paragraph at lines 204--204
 []|\TU/Outfit(1)/m/n/10 ML-DSA-65 +
  []
@@ -2154,7 +2154,7 @@ Underfull \hbox (badness 6608) in paragraph at lines 204--204
 \TU/Outfit(1)/m/n/10 the history it covers be-
  []
 
-[34] [35] [36]) (./chapters/ch05.tex [37]
+[32] [33] [34]) (./chapters/ch05.tex [35]
 Chapter 5.
 
 Underfull \hbox (badness 2057) in paragraph at lines 9--11
@@ -2162,7 +2162,7 @@ Underfull \hbox (badness 2057) in paragraph at lines 9--11
 orithms
  []
 
-[38
+[36
 
 ]
 Underfull \hbox (badness 1127) in paragraph at lines 56--63
@@ -2170,19 +2170,19 @@ Underfull \hbox (badness 1127) in paragraph at lines 56--63
  bit is set.
  []
 
-[39] [40]
+[37] [38]
 File: ../figures/fig_hybrid.pdf Graphic file (type pdf)
 <use ../figures/fig_hybrid.pdf>
- [41] [42]) (./chapters/ch06.tex [43]
+ [39] [40]) (./chapters/ch06.tex [41]
 Chapter 6.
-[44
+[42
 
-] [45]
+] [43]
 Underfull \hbox (badness 1515) in paragraph at lines 113--113
 \TU/Outfit(1)/m/n/10 dent inputs, so a failure in one li-
  []
 
-[46] [47]
+[44] [45]
 File: ../figures/fig_kem.pdf Graphic file (type pdf)
 <use ../figures/fig_kem.pdf>
 
@@ -2191,105 +2191,105 @@ Underfull \hbox (badness 1817) in paragraph at lines 175--183
 at no test
  []
 
-[48] [49]) (./chapters/ch07.tex [50] [51
+[46] [47]) (./chapters/ch07.tex [48] [49
 
-] [52]
+]
 Chapter 7.
 File: ../figures/fig_cert.pdf Graphic file (type pdf)
 <use ../figures/fig_cert.pdf>
 
-Underfull \hbox (badness 5260) in paragraph at lines 70--70
+Underfull \hbox (badness 5260) in paragraph at lines 69--69
 []|\TU/Outfit(1)/m/n/10 Format marker, so that a future
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 70--70
+Underfull \hbox (badness 10000) in paragraph at lines 69--69
 []|\TU/DejaVuSansMono(0)/m/n/10 signer_
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 70--70
+Underfull \hbox (badness 10000) in paragraph at lines 69--69
 []|\TU/DejaVuSansMono(0)/m/n/10 not_before\TU/Outfit(1)/m/n/10 ,
  []
 
-[53
+[50
 
-] [54] [55] [56]
-Underfull \hbox (badness 10000) in paragraph at lines 176--176
+] [51] [52] [53]
+Underfull \hbox (badness 10000) in paragraph at lines 175--175
 []|\TU/Outfit(1)/m/n/10 Many: end-entity, CA,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 176--176
+Underfull \hbox (badness 10000) in paragraph at lines 175--175
 \TU/Outfit(1)/m/n/10 self-signed, attribute,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 176--176
+Underfull \hbox (badness 10000) in paragraph at lines 175--175
 \TU/Outfit(1)/m/n/10 name-constrained,
  []
 
 
-Underfull \hbox (badness 1552) in paragraph at lines 176--176
+Underfull \hbox (badness 1552) in paragraph at lines 175--175
 \TU/Outfit(1)/m/n/10 policy-constrained, TLS-
  []
 
 
-Underfull \hbox (badness 1584) in paragraph at lines 176--176
+Underfull \hbox (badness 1584) in paragraph at lines 175--175
 []|\TU/Outfit(1)/m/n/10 One: an identity in one
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 176--176
+Underfull \hbox (badness 10000) in paragraph at lines 175--175
 []|\TU/Outfit(1)/m/n/10 Supported, and heavily
  []
 
 
-Underfull \hbox (badness 1097) in paragraph at lines 176--176
+Underfull \hbox (badness 1097) in paragraph at lines 175--175
 \TU/Outfit(1)/m/n/10 issues the leaves; a leaf
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 176--176
+Underfull \hbox (badness 10000) in paragraph at lines 175--175
 []|\TU/Outfit(1)/m/n/10 A general extension
  []
 
 
-Underfull \hbox (badness 1748) in paragraph at lines 176--176
+Underfull \hbox (badness 1748) in paragraph at lines 175--175
 \TU/Outfit(1)/m/n/10 mechanism, with a reg-
  []
 
 
-Underfull \hbox (badness 2050) in paragraph at lines 176--176
+Underfull \hbox (badness 2050) in paragraph at lines 175--175
 []|\TU/Outfit(1)/m/n/10 Carried in the signature
  []
 
 
-Underfull \hbox (badness 3612) in paragraph at lines 176--176
+Underfull \hbox (badness 3612) in paragraph at lines 175--175
 \TU/Outfit(1)/m/n/10 a profile mechanism on
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 176--176
+Underfull \hbox (badness 10000) in paragraph at lines 175--175
 []|\TU/Outfit(1)/m/n/10 Carried in \TU/DejaVuSansMono(0)/m/n/10 signer_
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 176--176
+Underfull \hbox (badness 10000) in paragraph at lines 175--175
 \TU/DejaVuSansMono(0)/m/n/10 algorithms\TU/Outfit(1)/m/n/10 , with the
  []
 
 
-Underfull \hbox (badness 2318) in paragraph at lines 176--176
+Underfull \hbox (badness 2318) in paragraph at lines 175--175
 \TU/Outfit(1)/m/n/10 policy stated in the de-
  []
 
-[57] [58]
+[54] [55]
 File: ../figures/fig_layers.pdf Graphic file (type pdf)
 <use ../figures/fig_layers.pdf>
- [59] [60]) (./chapters/ch08.tex [61]
+ [56] [57]) (./chapters/ch08.tex [58]
 Chapter 8.
-[62
+[59
 
 ]
 Underfull \hbox (badness 10000) in paragraph at lines 78--78
@@ -2318,7 +2318,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 78--78
 
 File: ../figures/fig_intent.pdf Graphic file (type pdf)
 <use ../figures/fig_intent.pdf>
-[63] [64] [65] [66] [67]) (./chapters/ch09.tex [68]
+[60] [61] [62] [63] [64]) (./chapters/ch09.tex [65]
 Chapter 9.
 File: ../figures/fig_monitor.pdf Graphic file (type pdf)
 <use ../figures/fig_monitor.pdf>
@@ -2353,15 +2353,15 @@ Underfull \hbox (badness 10000) in paragraph at lines 55--55
 []|\TU/DejaVuSansMono(0)/m/n/10 untrusted_
  []
 
-[69
+[66
 
-] [70] [71] [72] [73]
+] [67] [68] [69] [70]
 Underfull \hbox (badness 1635) in paragraph at lines 180--187
 []\TU/Outfit(1)/m/n/10.95 The most precise statement of the architecture’s guar
 antee
  []
 
-[74] [75]) (./chapters/ch10.tex [76]
+[71] [72]) (./chapters/ch10.tex [73]
 Chapter 10.
 File: ../figures/fig_keystore.pdf Graphic file (type pdf)
 <use ../figures/fig_keystore.pdf>
@@ -2371,9 +2371,9 @@ Underfull \hbox (badness 10000) in paragraph at lines 60--60
 Mono(0)/m/n/10 pub-
  []
 
-[77
+[74
 
-] [78] [79]
+] [75] [76]
 Underfull \hbox (badness 10000) in paragraph at lines 146--146
 []|\TU/DejaVuSansMono(0)/m/n/10 public_key(key_
  []
@@ -2388,7 +2388,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 146--146
 []|\TU/DejaVuSansMono(0)/m/n/10 sign_with(key_id,
  []
 
-[80]
+[77]
 Underfull \hbox (badness 10000) in paragraph at lines 190--190
 []|\TU/DejaVuSansMono(0)/m/n/10 C_
  []
@@ -2433,72 +2433,72 @@ Underfull \hbox (badness 1019) in paragraph at lines 190--190
 []|\TU/Outfit(1)/m/n/10 The token may not support
  []
 
-[81]
+[78]
 Underfull \hbox (badness 1478) in paragraph at lines 228--232
 []\TU/Outfit(1)/m/n/10.95 What it does buy is the thing the file backend cannot
 : the
  []
 
-[82]) (./chapters/ch11.tex [83] [84
+[79]) (./chapters/ch11.tex [80] [81
 
-] [85]
+]
 Chapter 11.
-[86
+[82
 
 ]
 File: ../figures/fig_handshake.pdf Graphic file (type pdf)
 <use ../figures/fig_handshake.pdf>
 
-Underfull \hbox (badness 10000) in paragraph at lines 70--70
+Underfull \hbox (badness 10000) in paragraph at lines 69--69
 []|\TU/DejaVuSansMono(0)/m/n/10 kem_pub\TU/Outfit(1)/m/n/10 , \TU/DejaVuSansMon
 o(0)/m/n/10 x25519_pub\TU/Outfit(1)/m/n/10 ,
  []
 
 
-Underfull \hbox (badness 6641) in paragraph at lines 70--70
+Underfull \hbox (badness 6641) in paragraph at lines 69--69
 \TU/DejaVuSansMono(0)/m/n/10 nonce\TU/Outfit(1)/m/n/10 , the client’s certifi-
  []
 
 
-Underfull \hbox (badness 2173) in paragraph at lines 70--70
+Underfull \hbox (badness 2173) in paragraph at lines 69--69
 []|\TU/DejaVuSansMono(0)/m/n/10 kem_ct\TU/Outfit(1)/m/n/10 , \TU/DejaVuSansMono
 (0)/m/n/10 x25519_pub\TU/Outfit(1)/m/n/10 , the
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 70--70
+Underfull \hbox (badness 10000) in paragraph at lines 69--69
 []|\TU/DejaVuSansMono(0)/m/n/10 server_
  []
 
 
-Underfull \hbox (badness 2065) in paragraph at lines 70--70
+Underfull \hbox (badness 2065) in paragraph at lines 69--69
 []|\TU/Outfit(1)/m/n/10 The server’s signature over
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 70--70
+Underfull \hbox (badness 10000) in paragraph at lines 69--69
 []|\TU/DejaVuSansMono(0)/m/n/10 client_
  []
 
 
-Underfull \hbox (badness 6893) in paragraph at lines 70--70
+Underfull \hbox (badness 6893) in paragraph at lines 69--69
 []|\TU/Outfit(1)/m/n/10 The client’s signature over
  []
 
-[87] [88] [89]
+[83] [84] [85]
 File: ../figures/fig_record.pdf Graphic file (type pdf)
 <use ../figures/fig_record.pdf>
- [90]
-Underfull \hbox (badness 2088) in paragraph at lines 217--221
+ [86]
+Underfull \hbox (badness 2088) in paragraph at lines 216--220
 []\TU/Outfit(1)/m/n/10.95 A protocol that negotiates nothing cannot be downgrad
 ed.
  []
 
-[91] [92]) (./chapters/ch12.tex [93]
+[87] [88]) (./chapters/ch12.tex [89]
 Chapter 12.
 File: ../figures/fig_sealed.pdf Graphic file (type pdf)
 <use ../figures/fig_sealed.pdf>
-[94
+[90
 
 ]
 Underfull \hbox (badness 10000) in paragraph at lines 76--76
@@ -2515,7 +2515,7 @@ Underfull \hbox (badness 5681) in paragraph at lines 76--76
 []|\TU/Outfit(1)/m/n/10 The nonce for wrapping the
  []
 
-[95] [96]
+[91] [92]
 Underfull \hbox (badness 1082) in paragraph at lines 136--138
 \TU/Outfit(1)/m/n/10.95 Here is the limitation, and it is the one that a reader
  of a post-
@@ -2527,7 +2527,7 @@ Underfull \hbox (badness 1158) in paragraph at lines 164--168
 p an
  []
 
-[97] [98]
+[93] [94]
 Underfull \hbox (badness 2401) in paragraph at lines 204--206
 \TU/Outfit(1)/m/n/10 which is the difference between minutes and days on a larg
 e
@@ -2539,11 +2539,11 @@ Underfull \hbox (badness 1418) in paragraph at lines 216--219
  a
  []
 
-[99]) (./chapters/ch13.tex [100]
+[95]) (./chapters/ch13.tex [96]
 Chapter 13.
 File: ../figures/fig_audit.pdf Graphic file (type pdf)
 <use ../figures/fig_audit.pdf>
-[101
+[97
 
 ]
 Underfull \hbox (badness 1776) in paragraph at lines 58--63
@@ -2551,34 +2551,34 @@ Underfull \hbox (badness 1776) in paragraph at lines 58--63
 cate trans-
  []
 
-[102]
+[98]
 Underfull \hbox (badness 10000) in paragraph at lines 109--109
 []|\TU/DejaVuSansMono(0)/m/n/10 signer_
  []
 
-[103] [104]
+[99] [100]
 Underfull \hbox (badness 1895) in paragraph at lines 163--171
 \TU/Outfit(1)/m/n/10.95 exists: Certificate Transparency[], RFC 6962 and RFC 91
 62, is an
  []
 
-[105]) (./chapters/ch14.tex [106] [107
+[101]) (./chapters/ch14.tex [102] [103
 
-] [108]
+]
 Chapter 14.
-[109
+[104
 
-] [110]
-Underfull \hbox (badness 3646) in paragraph at lines 131--133
+] [105]
+Underfull \hbox (badness 3646) in paragraph at lines 130--132
 \TU/Outfit(1)/m/n/10.95 This is the four-step loop that every consequential act
 ion goes
  []
 
-[111] [112] [113] [114] [115]) (./chapters/ch15.tex [116]
+[106] [107] [108] [109] [110]) (./chapters/ch15.tex [111]
 Chapter 15.
-[117
+[112
 
-] [118] [119] [120] [121]
+] [113] [114] [115] [116]
 Underfull \hbox (badness 10000) in paragraph at lines 220--220
 []|\TU/Outfit(1)/m/n/10 One per re-
  []
@@ -2639,9 +2639,9 @@ Underfull \hbox (badness 1472) in paragraph at lines 227--229
 e
  []
 
-[122]) (./chapters/ch16.tex [123]
+[117]) (./chapters/ch16.tex [118]
 Chapter 16.
-[124
+[119
 
 ]
 Underfull \hbox (badness 1308) in paragraph at lines 63--71
@@ -2649,7 +2649,7 @@ Underfull \hbox (badness 1308) in paragraph at lines 63--71
 ction that
  []
 
-[125]
+[120]
 Underfull \hbox (badness 1466) in paragraph at lines 80--85
 []\TU/Outfit(1)/m/n/10.95 Certificate Transparency[] is the existing answer for
  the third and
@@ -2875,18 +2875,18 @@ Underfull \hbox (badness 2662) in paragraph at lines 135--135
 []|\TU/Outfit(1)/m/n/10 Anything encrypted un-
  []
 
-[126] [127] [128] [129]
+[121] [122] [123] [124]
 Underfull \hbox (badness 1990) in paragraph at lines 208--212
 []\TU/Outfit(0)/b/n/10 “This makes the agent safe.” \TU/Outfit(1)/m/n/10 It mak
 es the agent’s mistakes
  []
 
-)) (./backmatter.tex [130] [131
+)) (./backmatter.tex [125] [126
 
 
-] [132] [133
+] [127] [128
 
-] [134] [135] [136] [137] [138
+] [129] [130] [131] [132] [133
 
 
 ]
@@ -2902,7 +2902,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 340--347
 \TU/Outfit(1)/m/n/10 .
  []
 
-[139]
+[134]
 Underfull \hbox (badness 2626) in paragraph at lines 376--379
 \TU/Outfit(0)/m/it/10 Lattice-Based Digital Signature Algorithm (ML-DSA) in Int
 ernet X.509\TU/Outfit(1)/m/n/10 .
@@ -2914,7 +2914,7 @@ Underfull \hbox (badness 1019) in paragraph at lines 396--399
 e sealed envelope
  []
 
-[140]
+[135]
 Underfull \hbox (badness 10000) in paragraph at lines 434--440
 \TU/Outfit(0)/m/it/10 Progent: Programmable Privilege Control for LLM Agents\TU
 /Outfit(1)/m/n/10 .
@@ -2932,7 +2932,7 @@ Underfull \hbox (badness 6252) in paragraph at lines 434--440
 and of the
  []
 
-[141]
+[136]
 Underfull \hbox (badness 4168) in paragraph at lines 447--453
 \TU/Outfit(0)/m/it/10 Secure AI Execution-Finality for iOS, Android, and Cross-
 Platform AI
@@ -2986,7 +2986,7 @@ Underfull \hbox (badness 2065) in paragraph at lines 486--489
 sMono(0)/m/n/10 draft-fossati-seat-early-attestation-
  []
 
-[142]
+[137]
 Underfull \hbox (badness 1122) in paragraph at lines 521--522
 \TU/Outfit(0)/m/it/10 The Pinnacle Architecture: Reducing the cost of breaking 
 RSA-2048 to
@@ -2998,41 +2998,41 @@ Underfull \hbox (badness 1242) in paragraph at lines 521--522
 t(1)/m/n/10 . arXiv:2602.11457,
  []
 
-[143] [144]
+[138] [139]
 Underfull \hbox (badness 10000) in paragraph at lines 581--583
 []\TU/Outfit(1)/m/n/10 The repository at \TU/DejaVuSansMono(0)/m/n/10 github.co
 m/lordxmen2k/The-RootSmith-
  []
 
-[145
+[140
 
 
-] [146] (./main.ind
-Underfull \hbox (badness 2326) in paragraph at lines 65--67
-[]\TU/Outfit(1)/m/n/10 Key encapsulation mechanism, [][]25[][],
+] [141] (./main.ind
+Underfull \hbox (badness 2351) in paragraph at lines 66--68
+[]\TU/Outfit(1)/m/n/10 Key encapsulation mechanism, [][]23[][],
  []
 
 
-Underfull \hbox (badness 1102) in paragraph at lines 94--99
-[]\TU/Outfit(1)/m/n/10 Post-quantum cryptography, [][]6[][], [][]14[][],
+Underfull \hbox (badness 1478) in paragraph at lines 95--100
+[]\TU/Outfit(1)/m/n/10 Post-quantum cryptography, [][]5[][], [][]13[][],
  []
 
-[147
+[142
 
 
-]) [148
+]) [143
 
 
 
-] [149] [150
+] [144] [145
 
 
-] [151
+] [146
 
-]) [152]
+]) [147]
 File: ../figures/cover_back.pdf Graphic file (type pdf)
 <use ../figures/cover_back.pdf>
- [153
+ [148
 
 ] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
@@ -3047,4 +3047,4 @@ Here is how much of TeX's memory you used:
  14 hyphenation exceptions out of 8191
  93i,12n,117p,1001b,1070s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.pdf (178 pages).
+Output written on main.pdf (173 pages).

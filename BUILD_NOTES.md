@@ -13,8 +13,8 @@ Agent Is Not*
 
 | | |
 |---|---|
-| Pages | 176 text pages, plus the full-bleed front and back covers (178 leaves) |
-| Words | 37,557 |
+| Pages | 171 text pages, plus the full-bleed front and back covers (173 leaves) |
+| Words | 37,551 |
 | Chapters | 16, in five parts |
 | Figures | 16, all computed from the standards or the code |
 | Tables | 18 |
@@ -51,7 +51,7 @@ imprint, edition, licence and DOI. The back panel carries the blurb.
 | `grep -c 'Warning' main.log` | 0 |
 | `build/geometry_sweep.py` | 0 escaped words, 0 overlapping pairs, 0 stray markers, 0 brace imbalance |
 | Fonts | 10 embedded subsets, no unembedded font |
-| Pages | 178 leaves, every one rendered at 80 dpi and inspected on 15 contact sheets |
+| Pages | 173 leaves, every one rendered at 80 dpi and inspected on contact sheets |
 | Bookmarks | 126 outline entries, matching the contents |
 | Links | 562 annotations, all internal |
 
@@ -97,8 +97,17 @@ sweep, and fixed at the cause.
 10. **A drafting artefact in the glossary.** An entry for a term the book
     never uses was left in from an earlier draft. Removed.
 11. **The colophon did not say that the word count was words.** It now
-    reads *176 pages, with full-bleed front and back covers; 37,556
+    reads *171 pages, with full-bleed front and back covers; 37,551
     words.*
+12. **A stray line of body text on each of the five part openers.** The
+    comment inserted above each part title wrapped onto a second line, and
+    only the first line was commented, so the second was typeset as text
+    --- on a page of its own, after the part title. It read *domain is
+    for.* The owner found it on page 2. Each part opener now carries the
+    part title and nothing else, and the book is five pages shorter.
+13. **The index marker wrote into comment lines.** It now skips them.
+    Two of the five part comments had taken marks, and one chapter's
+    header comment had taken one.
 
 ## 5. One correction to the project this book describes
 

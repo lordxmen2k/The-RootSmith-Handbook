@@ -1,135 +1,136 @@
 \begin{theindex}
 
-  \item AES-256-GCM, \hyperpage{90}, \hyperpage{95}, \hyperpage{109}
-  \item AgentDojo, \hyperpage{72}
-  \item All-zero shared secret, \hyperpage{39}, \hyperpage{46}, 
-		\hyperpage{89}
-  \item Anchor, trust, \hyperpage{17}, \hyperpage{117}, \hyperpage{129}
-  \item Attestation, remote, \hyperpage{6}
+  \item AES-256-GCM, \hyperpage{86}, \hyperpage{91}, \hyperpage{104}
+  \item AgentDojo, \hyperpage{69}
+  \item All-zero shared secret, \hyperpage{37}, \hyperpage{44}, 
+		\hyperpage{85}
+  \item Anchor, trust, \hyperpage{16}, \hyperpage{112}, \hyperpage{124}
+  \item Attestation, remote, \hyperpage{5}
 
   \indexspace
 
-  \item Certificate Transparency, \hyperpage{9}, \hyperpage{59}, 
-		\hyperpage{105}, \hyperpage{126}
-  \item Classical half, \hyperpage{34}, \hyperpage{38}, \hyperpage{44}, 
-		\hyperpage{61}
-  \item Combiner, hybrid, \hyperpage{44}
-  \item Composite signature, \hyperpage{36}, \hyperpage{38}, 
-		\hyperpage{45}, \hyperpage{61}
-  \item Context digests, \hyperpage{74}
-  \item CRQC, \hyperpage{18}, \hyperpage{36}, \hyperpage{42}, 
-		\hyperpage{58}, \hyperpage{103}
-  \item Cryptoperiod, \hyperpage{59}, \hyperpage{67}, \hyperpage{111}
+  \item Certificate Transparency, \hyperpage{8}, \hyperpage{56}, 
+		\hyperpage{101}, \hyperpage{121}
+  \item Channel, RSCP/1, \hyperpage{82}
+  \item Classical half, \hyperpage{32}, \hyperpage{36}, \hyperpage{42}, 
+		\hyperpage{58}
+  \item Combiner, hybrid, \hyperpage{42}
+  \item Composite signature, \hyperpage{34}, \hyperpage{36}, 
+		\hyperpage{43}, \hyperpage{58}
+  \item Context digests, \hyperpage{71}
+  \item CRQC, \hyperpage{17}, \hyperpage{34}, \hyperpage{40}, 
+		\hyperpage{55}, \hyperpage{99}
+  \item Cryptoperiod, \hyperpage{56}, \hyperpage{64}, \hyperpage{106}
 
   \indexspace
 
-  \item Diffie-Hellman, X25519, \hyperpage{39}, \hyperpage{45}, 
-		\hyperpage{88}, \hyperpage{109}
+  \item Diffie-Hellman, X25519, \hyperpage{37}, \hyperpage{43}, 
+		\hyperpage{84}, \hyperpage{104}
 
   \indexspace
 
-  \item Ed25519, \hyperpage{36}, \hyperpage{41}, \hyperpage{58}, 
-		\hyperpage{103}, \hyperpage{109}
-  \item Effectuation denial, \hyperpage{74}
-  \item Expiry, \hyperpage{59}, \hyperpage{67}
+  \item Ed25519, \hyperpage{34}, \hyperpage{39}, \hyperpage{55}, 
+		\hyperpage{99}, \hyperpage{104}
+  \item Effectuation denial, \hyperpage{71}
+  \item Expiry, \hyperpage{56}, \hyperpage{64}
 
   \indexspace
 
-  \item FIPS 203, \hyperpage{14}, \hyperpage{26}
-  \item FIPS 204, \hyperpage{14}, \hyperpage{27}
-  \item FIPS 205, \hyperpage{14}, \hyperpage{31}
-  \item Forward secrecy, \hyperpage{36}, \hyperpage{97}, 
-		\hyperpage{114}
+  \item FIPS 203, \hyperpage{13}, \hyperpage{24}
+  \item FIPS 204, \hyperpage{13}, \hyperpage{25}
+  \item FIPS 205, \hyperpage{13}, \hyperpage{29}
+  \item Forward secrecy, \hyperpage{34}, \hyperpage{93}, 
+		\hyperpage{109}
 
   \indexspace
 
-  \item Grant, policy, \hyperpage{69}, \hyperpage{114}, \hyperpage{118}, 
-		\hyperpage{125}
+  \item Grant, policy, \hyperpage{66}, \hyperpage{109}, \hyperpage{113}, 
+		\hyperpage{120}
 
   \indexspace
 
-  \item Hardware security module, \hyperpage{81}, \hyperpage{125}
-  \item Hybrid key exchange, \hyperpage{21}, \hyperpage{38}, 
-		\hyperpage{44}, \hyperpage{86}, \hyperpage{98}
+  \item Hardware security module, \hyperpage{78}, \hyperpage{120}
+  \item Hybrid key exchange, \hyperpage{36}, \hyperpage{42}, 
+		\hyperpage{82}, \hyperpage{94}
 
   \indexspace
 
-  \item Implicit rejection, \hyperpage{26}
-  \item Inclusion witness, \hyperpage{102}
-  \item Intent record, \hyperpage{63}, \hyperpage{99}, \hyperpage{124}
+  \item Implicit rejection, \hyperpage{24}
+  \item Inclusion witness, \hyperpage{98}
+  \item Intent record, \hyperpage{60}, \hyperpage{95}, \hyperpage{119}
 
   \indexspace
 
-  \item Key derivation function, \hyperpage{40}, \hyperpage{46}, 
-		\hyperpage{92}, \hyperpage{95}, \hyperpage{113}
-  \item Key encapsulation mechanism, \hyperpage{25}, \hyperpage{41}, 
-		\hyperpage{94}, \hyperpage{124}
-  \item Keystore, \hyperpage{7}, \hyperpage{59}, \hyperpage{62}, 
-		\hyperpage{77}, \hyperpage{110}, \hyperpage{118}, 
-		\hyperpage{129}
-
-  \indexspace
-
-  \item Lattice, module, \hyperpage{17}, \hyperpage{22}, \hyperpage{30}, 
-		\hyperpage{42}, \hyperpage{58}
-  \item Learning with errors, \hyperpage{23}
-
-  \indexspace
-
-  \item Merkle root, \hyperpage{102}
-  \item ML-DSA, \hyperpage{14}, \hyperpage{27}, \hyperpage{30}, 
-		\hyperpage{38}, \hyperpage{56}, \hyperpage{82}, 
-		\hyperpage{86}, \hyperpage{110}
-  \item ML-KEM, \hyperpage{14}, \hyperpage{24}, \hyperpage{30}, 
-		\hyperpage{45}, \hyperpage{88}, \hyperpage{94}
-  \item Monitor, reference, \hyperpage{69}
-
-  \indexspace
-
-  \item NIST IR 8547, \hyperpage{14}
-
-  \indexspace
-
-  \item PKCS number 11, \hyperpage{81}
-  \item Post-quantum cryptography, \hyperpage{6}, \hyperpage{14}, 
-		\hyperpage{23}, \hyperpage{36}, \hyperpage{38}, 
-		\hyperpage{44}, \hyperpage{61}, \hyperpage{82}, 
-		\hyperpage{86}, \hyperpage{96}, \hyperpage{109}, 
+  \item Key derivation function, \hyperpage{38}, \hyperpage{44}, 
+		\hyperpage{88}, \hyperpage{91}, \hyperpage{108}
+  \item Key encapsulation mechanism, \hyperpage{23}, \hyperpage{39}, 
+		\hyperpage{90}, \hyperpage{119}
+  \item Keystore, \hyperpage{6}, \hyperpage{56}, \hyperpage{59}, 
+		\hyperpage{74}, \hyperpage{105}, \hyperpage{113}, 
 		\hyperpage{124}
-  \item Progent, \hyperpage{72}
-  \item Prompt injection, \hyperpage{62}, \hyperpage{72}, 
-		\hyperpage{117}
 
   \indexspace
 
-  \item Randomised algorithm, \hyperpage{11}
-  \item Revocation, \hyperpage{5}, \hyperpage{53}, \hyperpage{67}, 
-		\hyperpage{98}, \hyperpage{129}
-  \item RFC 10024, \hyperpage{40}, \hyperpage{44}, \hyperpage{86}
-  \item RFC 7748, \hyperpage{39}, \hyperpage{47}, \hyperpage{89}
-  \item RFC 8785, \hyperpage{65}
-  \item Root certificate, \hyperpage{4}, \hyperpage{17}, \hyperpage{27}, 
-		\hyperpage{30}, \hyperpage{53}
+  \item Lattice, module, \hyperpage{16}, \hyperpage{20}, \hyperpage{28}, 
+		\hyperpage{40}, \hyperpage{55}
+  \item Learning with errors, \hyperpage{21}
 
   \indexspace
 
-  \item Shor's algorithm, \hyperpage{11}, \hyperpage{22}, 
-		\hyperpage{42}
-  \item Shrink-only rule, \hyperpage{74}, \hyperpage{125}
-  \item SLH-DSA, \hyperpage{14}, \hyperpage{29}, \hyperpage{31}, 
-		\hyperpage{42}, \hyperpage{53}, \hyperpage{81}, 
-		\hyperpage{86}, \hyperpage{103}
+  \item Merkle root, \hyperpage{98}
+  \item ML-DSA, \hyperpage{13}, \hyperpage{25}, \hyperpage{28}, 
+		\hyperpage{36}, \hyperpage{53}, \hyperpage{79}, 
+		\hyperpage{82}, \hyperpage{105}
+  \item ML-KEM, \hyperpage{13}, \hyperpage{22}, \hyperpage{28}, 
+		\hyperpage{43}, \hyperpage{84}, \hyperpage{90}
+  \item Monitor, reference, \hyperpage{66}
 
   \indexspace
 
-  \item Taint, \hyperpage{66}, \hyperpage{73}
-  \item Transcript, \hyperpage{43}, \hyperpage{47}, \hyperpage{65}, 
-		\hyperpage{87}, \hyperpage{114}
-  \item Trust domain, \hyperpage{5}, \hyperpage{53}, \hyperpage{86}, 
-		\hyperpage{116}, \hyperpage{118}, \hyperpage{124}
+  \item NIST IR 8547, \hyperpage{13}
 
   \indexspace
 
-  \item Untrusted context, \hyperpage{73}, \hyperpage{125}
+  \item PKCS number 11, \hyperpage{78}
+  \item Post-quantum cryptography, \hyperpage{5}, \hyperpage{13}, 
+		\hyperpage{21}, \hyperpage{34}, \hyperpage{36}, 
+		\hyperpage{42}, \hyperpage{58}, \hyperpage{79}, 
+		\hyperpage{82}, \hyperpage{92}, \hyperpage{104}, 
+		\hyperpage{119}
+  \item Progent, \hyperpage{69}
+  \item Prompt injection, \hyperpage{59}, \hyperpage{69}, 
+		\hyperpage{112}
+
+  \indexspace
+
+  \item Randomised algorithm, \hyperpage{10}
+  \item Revocation, \hyperpage{4}, \hyperpage{50}, \hyperpage{64}, 
+		\hyperpage{94}, \hyperpage{124}
+  \item RFC 10024, \hyperpage{38}, \hyperpage{42}, \hyperpage{82}
+  \item RFC 7748, \hyperpage{37}, \hyperpage{45}, \hyperpage{85}
+  \item RFC 8785, \hyperpage{62}
+  \item Root certificate, \hyperpage{3}, \hyperpage{16}, \hyperpage{25}, 
+		\hyperpage{28}, \hyperpage{50}
+
+  \indexspace
+
+  \item Shor's algorithm, \hyperpage{10}, \hyperpage{20}, 
+		\hyperpage{40}
+  \item Shrink-only rule, \hyperpage{71}, \hyperpage{120}
+  \item SLH-DSA, \hyperpage{13}, \hyperpage{27}, \hyperpage{29}, 
+		\hyperpage{40}, \hyperpage{50}, \hyperpage{78}, 
+		\hyperpage{82}, \hyperpage{99}
+
+  \indexspace
+
+  \item Taint, \hyperpage{63}, \hyperpage{70}
+  \item Transcript, \hyperpage{41}, \hyperpage{45}, \hyperpage{62}, 
+		\hyperpage{83}, \hyperpage{109}
+  \item Trust domain, \hyperpage{4}, \hyperpage{50}, \hyperpage{82}, 
+		\hyperpage{111}, \hyperpage{113}, \hyperpage{119}
+
+  \indexspace
+
+  \item Untrusted context, \hyperpage{70}, \hyperpage{120}
 
 \end{theindex}

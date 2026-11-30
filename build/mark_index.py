@@ -151,6 +151,8 @@ def main():
                 if TABLE_START.search(line):
                     in_table = True
                     continue
+                if line.lstrip().startswith("%"):
+                    continue
                 if BLOCKED.search(line):
                     continue
                 # Never place a mark inside a mark that is already

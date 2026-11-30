@@ -2,136 +2,136 @@
 \contentsline {chapter}{Preface}{xix}{chapter*.1}%
 \contentsline {chapter}{How to Use This Book}{xxii}{chapter*.2}%
 \contentsline {part}{I\hspace {1em}Why You Might Want Your Own Anchor}{1}{part.1}%
-\contentsline {chapter}{\numberline {1}The Three Permissions You Were Never Given}{3}{chapter.1}%
-\contentsline {section}{\numberline {1.1}A clinic with three hundred thousand records}{3}{section.1.1}%
-\contentsline {section}{\numberline {1.2}The permission to say a certificate is valid}{4}{section.1.2}%
-\contentsline {subsection}{\numberline {1.2.1}What you take on}{4}{subsection.1.2.1}%
-\contentsline {section}{\numberline {1.3}The permission to say a name resolves}{6}{section.1.3}%
-\contentsline {section}{\numberline {1.4}The permission to say a machine is trustworthy}{6}{section.1.4}%
-\contentsline {section}{\numberline {1.5}What you give up, and what you keep}{7}{section.1.5}%
-\contentsline {section}{\numberline {1.6}When this is the wrong choice}{9}{section.1.6}%
-\contentsline {chapter}{\numberline {2}The Clock That Matters}{11}{chapter.2}%
-\contentsline {section}{\numberline {2.1}What changes, and what does not}{11}{section.2.1}%
-\contentsline {section}{\numberline {2.2}The estimates, and why they keep moving}{12}{section.2.2}%
-\contentsline {section}{\numberline {2.3}What NIST published, and when}{13}{section.2.3}%
-\contentsline {section}{\numberline {2.4}The transition instruction}{14}{section.2.4}%
-\contentsline {section}{\numberline {2.5}Why the clock matters more than the date}{16}{section.2.5}%
-\contentsline {section}{\numberline {2.6}What this means for a small organisation}{17}{section.2.6}%
-\contentsline {part}{II\hspace {1em}The Primitives}{20}{part.2}%
-\contentsline {chapter}{\numberline {3}Lattices, and the Two Ways to Use Them}{22}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Why lattices at all}{22}{section.3.1}%
-\contentsline {section}{\numberline {3.2}From a hard equation to a working key exchange}{23}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Modules, and why the arithmetic is polynomial}{25}{section.3.3}%
-\contentsline {section}{\numberline {3.4}Implicit rejection, and why it is the interesting part}{25}{section.3.4}%
-\contentsline {section}{\numberline {3.5}ML-DSA: the same lattice, used to sign}{27}{section.3.5}%
-\contentsline {section}{\numberline {3.6}What the security rests on}{28}{section.3.6}%
-\contentsline {chapter}{\numberline {4}The Claim That Is Not a Bit Count}{30}{chapter.4}%
-\contentsline {section}{\numberline {4.1}The problem with a good conjecture}{30}{section.4.1}%
-\contentsline {section}{\numberline {4.2}What SLH-DSA is made of}{31}{section.4.2}%
-\contentsline {section}{\numberline {4.3}The claim, quoted}{31}{section.4.3}%
-\contentsline {section}{\numberline {4.4}What it costs}{34}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Where the two schemes go, and why}{34}{section.4.5}%
-\contentsline {section}{\numberline {4.6}The one thing this does not buy}{36}{section.4.6}%
-\contentsline {chapter}{\numberline {5}The Classical Half}{38}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Why the classical half stays}{38}{section.5.1}%
-\contentsline {section}{\numberline {5.2}X25519: the exchange that will not break}{39}{section.5.2}%
-\contentsline {section}{\numberline {5.3}The all-zero shared secret, and why the check is yours}{39}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Ed25519: the signature that will not break}{41}{section.5.4}%
-\contentsline {section}{\numberline {5.5}What happens to the classical half after the quantum computer}{42}{section.5.5}%
-\contentsline {chapter}{\numberline {6}Two Secrets, One Key}{44}{chapter.6}%
-\contentsline {section}{\numberline {6.1}What a combiner does}{44}{section.6.1}%
-\contentsline {section}{\numberline {6.2}What RFC 10024 does}{45}{section.6.2}%
-\contentsline {section}{\numberline {6.3}What the hybrid buys, and what it does not}{46}{section.6.3}%
-\contentsline {section}{\numberline {6.4}The order of the two secrets matters, and so does the salt}{47}{section.6.4}%
-\contentsline {section}{\numberline {6.5}What the hybrid looks like in this system}{48}{section.6.5}%
-\contentsline {part}{III\hspace {1em}The Trust Domain}{51}{part.3}%
-\contentsline {chapter}{\numberline {7}The Root You Forge}{53}{chapter.7}%
-\contentsline {section}{\numberline {7.1}What a root actually is}{53}{section.7.1}%
-\contentsline {section}{\numberline {7.2}The document, field by field}{53}{section.7.2}%
-\contentsline {section}{\numberline {7.3}The trap in the verifier}{55}{section.7.3}%
-\contentsline {section}{\numberline {7.4}Why not X.509}{56}{section.7.4}%
-\contentsline {section}{\numberline {7.5}Composite signatures, and the \texttt {any} trap}{58}{section.7.5}%
-\contentsline {section}{\numberline {7.6}Issue, verify, expire}{59}{section.7.6}%
-\contentsline {section}{\numberline {7.7}Revocation, which the format does not solve}{59}{section.7.7}%
-\contentsline {chapter}{\numberline {8}An Intent Is a Statement, Not a Request}{62}{chapter.8}%
-\contentsline {section}{\numberline {8.1}What the model does}{62}{section.8.1}%
-\contentsline {section}{\numberline {8.2}The record}{63}{section.8.2}%
-\contentsline {section}{\numberline {8.3}The three binds, and why there are three}{65}{section.8.3}%
-\contentsline {section}{\numberline {8.4}Canonical form}{65}{section.8.4}%
-\contentsline {section}{\numberline {8.5}What a signature over an intent proves}{66}{section.8.5}%
-\contentsline {section}{\numberline {8.6}The window}{67}{section.8.6}%
-\contentsline {chapter}{\numberline {9}The Monitor Disposes}{69}{chapter.9}%
-\contentsline {section}{\numberline {9.1}What makes a reference monitor one}{69}{section.9.1}%
-\contentsline {section}{\numberline {9.2}Least privilege as a set of grants}{69}{section.9.2}%
-\contentsline {section}{\numberline {9.3}Recomputation: the action comes from the request}{71}{section.9.3}%
-\contentsline {section}{\numberline {9.4}The context check}{72}{section.9.4}%
-\contentsline {section}{\numberline {9.5}Taint}{73}{section.9.5}%
-\contentsline {section}{\numberline {9.6}Policy updates may only shrink}{74}{section.9.6}%
-\contentsline {section}{\numberline {9.7}What the monitor cannot do}{75}{section.9.7}%
-\contentsline {chapter}{\numberline {10}The Keystore Is the Boundary}{77}{chapter.10}%
-\contentsline {section}{\numberline {10.1}One module reads private keys}{77}{section.10.1}%
-\contentsline {section}{\numberline {10.2}The file backend}{77}{section.10.2}%
-\contentsline {section}{\numberline {10.3}What the file backend is not}{79}{section.10.3}%
-\contentsline {section}{\numberline {10.4}The interface, and what it is for}{80}{section.10.4}%
-\contentsline {section}{\numberline {10.5}Moving it behind a PKCS\#11 token}{81}{section.10.5}%
-\contentsline {part}{IV\hspace {1em}The Wires and the Vault}{84}{part.4}%
-\contentsline {chapter}{\numberline {11}RSCP/1, Frame by Frame}{86}{chapter.11}%
-\contentsline {section}{\numberline {11.1}Why a small protocol}{86}{section.11.1}%
-\contentsline {section}{\numberline {11.2}The four messages}{87}{section.11.2}%
-\contentsline {section}{\numberline {11.3}The key agreement}{88}{section.11.3}%
-\contentsline {section}{\numberline {11.4}The session keys}{89}{section.11.4}%
-\contentsline {section}{\numberline {11.5}The record format}{90}{section.11.5}%
-\contentsline {section}{\numberline {11.6}The one implementation detail that will bite you}{91}{section.11.6}%
-\contentsline {chapter}{\numberline {12}Three Keys at Rest}{94}{chapter.12}%
-\contentsline {section}{\numberline {12.1}The shape of the problem}{94}{section.12.1}%
-\contentsline {section}{\numberline {12.2}Why a KEM cannot wrap a key}{95}{section.12.2}%
-\contentsline {section}{\numberline {12.3}Opening it}{95}{section.12.3}%
-\contentsline {section}{\numberline {12.4}Rewrapping without re-encrypting}{96}{section.12.4}%
-\contentsline {section}{\numberline {12.5}What this does not give you}{97}{section.12.5}%
-\contentsline {section}{\numberline {12.6}How this compares with HPKE}{98}{section.12.6}%
-\contentsline {chapter}{\numberline {13}The Log, the Root, the Seal}{101}{chapter.13}%
-\contentsline {section}{\numberline {13.1}What a log is for}{101}{section.13.1}%
-\contentsline {section}{\numberline {13.2}The chain}{101}{section.13.2}%
-\contentsline {section}{\numberline {13.3}The Merkle root}{102}{section.13.3}%
-\contentsline {section}{\numberline {13.4}The seal}{103}{section.13.4}%
-\contentsline {section}{\numberline {13.5}The order of the checks, which is the bug this project had}{103}{section.13.5}%
-\contentsline {section}{\numberline {13.6}Where the anchor goes}{105}{section.13.6}%
-\contentsline {part}{V\hspace {1em}Running It}{107}{part.5}%
-\contentsline {chapter}{\numberline {14}From Zero to a Working Domain}{109}{chapter.14}%
-\contentsline {section}{\numberline {14.1}What you need before you start}{109}{section.14.1}%
-\contentsline {section}{\numberline {14.2}Step one: look at what you have}{110}{section.14.2}%
-\contentsline {section}{\numberline {14.3}Step two: forge a root}{110}{section.14.3}%
-\contentsline {section}{\numberline {14.4}Step three: issue a leaf}{111}{section.14.4}%
-\contentsline {section}{\numberline {14.5}Step four: propose, sign, check}{112}{section.14.5}%
-\contentsline {section}{\numberline {14.6}Step five: the channel, the vault and the log}{112}{section.14.6}%
-\contentsline {section}{\numberline {14.7}Step six: run the tests}{113}{section.14.7}%
-\contentsline {section}{\numberline {14.8}The first deployment checklist}{114}{section.14.8}%
-\contentsline {chapter}{\numberline {15}Three Deployments}{117}{chapter.15}%
-\contentsline {section}{\numberline {15.1}Why deployments, and not features}{117}{section.15.1}%
-\contentsline {section}{\numberline {15.2}A clinic}{117}{section.15.2}%
-\contentsline {subsection}{\numberline {15.2.1}The shape}{117}{subsection.15.2.1}%
-\contentsline {subsection}{\numberline {15.2.2}What changes}{118}{subsection.15.2.2}%
-\contentsline {subsection}{\numberline {15.2.3}What they get wrong first}{118}{subsection.15.2.3}%
-\contentsline {section}{\numberline {15.3}A law firm}{119}{section.15.3}%
-\contentsline {subsection}{\numberline {15.3.1}The shape}{119}{subsection.15.3.1}%
-\contentsline {subsection}{\numberline {15.3.2}What changes}{120}{subsection.15.3.2}%
-\contentsline {subsection}{\numberline {15.3.3}What they get wrong first}{120}{subsection.15.3.3}%
-\contentsline {section}{\numberline {15.4}A research group}{121}{section.15.4}%
-\contentsline {subsection}{\numberline {15.4.1}The shape}{121}{subsection.15.4.1}%
-\contentsline {subsection}{\numberline {15.4.2}What changes}{121}{subsection.15.4.2}%
-\contentsline {subsection}{\numberline {15.4.3}What they get wrong first}{121}{subsection.15.4.3}%
-\contentsline {chapter}{\numberline {16}Extending It, and the Limits You Still Owe}{124}{chapter.16}%
-\contentsline {section}{\numberline {16.1}Extending the algorithm registry}{124}{section.16.1}%
-\contentsline {section}{\numberline {16.2}Extending the custody backend}{124}{section.16.2}%
-\contentsline {section}{\numberline {16.3}Extending the monitor}{125}{section.16.3}%
-\contentsline {section}{\numberline {16.4}Publishing the anchor}{126}{section.16.4}%
-\contentsline {section}{\numberline {16.5}The ledger of what this does not stop}{126}{section.16.5}%
-\contentsline {section}{\numberline {16.6}What would have to be true for this to be worth building}{129}{section.16.6}%
-\contentsline {section}{\numberline {16.7}Where to go next}{129}{section.16.7}%
-\contentsline {chapter}{What's Next}{131}{chapter*.40}%
-\contentsline {chapter}{Glossary}{133}{chapter*.41}%
-\contentsline {chapter}{Notes and References}{138}{chapter*.42}%
-\contentsline {chapter}{Further Reading}{145}{chapter*.43}%
-\contentsline {chapter}{Acknowledgments}{148}{chapter*.44}%
-\contentsline {chapter}{About the Author}{150}{chapter*.45}%
-\contentsline {chapter}{Colophon}{151}{chapter*.46}%
+\contentsline {chapter}{\numberline {1}The Three Permissions You Were Never Given}{2}{chapter.1}%
+\contentsline {section}{\numberline {1.1}A clinic with three hundred thousand records}{2}{section.1.1}%
+\contentsline {section}{\numberline {1.2}The permission to say a certificate is valid}{3}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}What you take on}{3}{subsection.1.2.1}%
+\contentsline {section}{\numberline {1.3}The permission to say a name resolves}{5}{section.1.3}%
+\contentsline {section}{\numberline {1.4}The permission to say a machine is trustworthy}{5}{section.1.4}%
+\contentsline {section}{\numberline {1.5}What you give up, and what you keep}{6}{section.1.5}%
+\contentsline {section}{\numberline {1.6}When this is the wrong choice}{8}{section.1.6}%
+\contentsline {chapter}{\numberline {2}The Clock That Matters}{10}{chapter.2}%
+\contentsline {section}{\numberline {2.1}What changes, and what does not}{10}{section.2.1}%
+\contentsline {section}{\numberline {2.2}The estimates, and why they keep moving}{11}{section.2.2}%
+\contentsline {section}{\numberline {2.3}What NIST published, and when}{12}{section.2.3}%
+\contentsline {section}{\numberline {2.4}The transition instruction}{13}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Why the clock matters more than the date}{15}{section.2.5}%
+\contentsline {section}{\numberline {2.6}What this means for a small organisation}{16}{section.2.6}%
+\contentsline {part}{II\hspace {1em}The Primitives}{19}{part.2}%
+\contentsline {chapter}{\numberline {3}Lattices, and the Two Ways to Use Them}{20}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Why lattices at all}{20}{section.3.1}%
+\contentsline {section}{\numberline {3.2}From a hard equation to a working key exchange}{21}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Modules, and why the arithmetic is polynomial}{23}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Implicit rejection, and why it is the interesting part}{23}{section.3.4}%
+\contentsline {section}{\numberline {3.5}ML-DSA: the same lattice, used to sign}{25}{section.3.5}%
+\contentsline {section}{\numberline {3.6}What the security rests on}{26}{section.3.6}%
+\contentsline {chapter}{\numberline {4}The Claim That Is Not a Bit Count}{28}{chapter.4}%
+\contentsline {section}{\numberline {4.1}The problem with a good conjecture}{28}{section.4.1}%
+\contentsline {section}{\numberline {4.2}What SLH-DSA is made of}{29}{section.4.2}%
+\contentsline {section}{\numberline {4.3}The claim, quoted}{29}{section.4.3}%
+\contentsline {section}{\numberline {4.4}What it costs}{32}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Where the two schemes go, and why}{32}{section.4.5}%
+\contentsline {section}{\numberline {4.6}The one thing this does not buy}{34}{section.4.6}%
+\contentsline {chapter}{\numberline {5}The Classical Half}{36}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Why the classical half stays}{36}{section.5.1}%
+\contentsline {section}{\numberline {5.2}X25519: the exchange that will not break}{37}{section.5.2}%
+\contentsline {section}{\numberline {5.3}The all-zero shared secret, and why the check is yours}{37}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Ed25519: the signature that will not break}{39}{section.5.4}%
+\contentsline {section}{\numberline {5.5}What happens to the classical half after the quantum computer}{40}{section.5.5}%
+\contentsline {chapter}{\numberline {6}Two Secrets, One Key}{42}{chapter.6}%
+\contentsline {section}{\numberline {6.1}What a combiner does}{42}{section.6.1}%
+\contentsline {section}{\numberline {6.2}What RFC 10024 does}{43}{section.6.2}%
+\contentsline {section}{\numberline {6.3}What the hybrid buys, and what it does not}{44}{section.6.3}%
+\contentsline {section}{\numberline {6.4}The order of the two secrets matters, and so does the salt}{45}{section.6.4}%
+\contentsline {section}{\numberline {6.5}What the hybrid looks like in this system}{46}{section.6.5}%
+\contentsline {part}{III\hspace {1em}The Trust Domain}{49}{part.3}%
+\contentsline {chapter}{\numberline {7}The Root You Forge}{50}{chapter.7}%
+\contentsline {section}{\numberline {7.1}What a root actually is}{50}{section.7.1}%
+\contentsline {section}{\numberline {7.2}The document, field by field}{50}{section.7.2}%
+\contentsline {section}{\numberline {7.3}The trap in the verifier}{52}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Why not X.509}{53}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Composite signatures, and the \texttt {any} trap}{55}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Issue, verify, expire}{56}{section.7.6}%
+\contentsline {section}{\numberline {7.7}Revocation, which the format does not solve}{56}{section.7.7}%
+\contentsline {chapter}{\numberline {8}An Intent Is a Statement, Not a Request}{59}{chapter.8}%
+\contentsline {section}{\numberline {8.1}What the model does}{59}{section.8.1}%
+\contentsline {section}{\numberline {8.2}The record}{60}{section.8.2}%
+\contentsline {section}{\numberline {8.3}The three binds, and why there are three}{62}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Canonical form}{62}{section.8.4}%
+\contentsline {section}{\numberline {8.5}What a signature over an intent proves}{63}{section.8.5}%
+\contentsline {section}{\numberline {8.6}The window}{64}{section.8.6}%
+\contentsline {chapter}{\numberline {9}The Monitor Disposes}{66}{chapter.9}%
+\contentsline {section}{\numberline {9.1}What makes a reference monitor one}{66}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Least privilege as a set of grants}{66}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Recomputation: the action comes from the request}{68}{section.9.3}%
+\contentsline {section}{\numberline {9.4}The context check}{69}{section.9.4}%
+\contentsline {section}{\numberline {9.5}Taint}{70}{section.9.5}%
+\contentsline {section}{\numberline {9.6}Policy updates may only shrink}{71}{section.9.6}%
+\contentsline {section}{\numberline {9.7}What the monitor cannot do}{72}{section.9.7}%
+\contentsline {chapter}{\numberline {10}The Keystore Is the Boundary}{74}{chapter.10}%
+\contentsline {section}{\numberline {10.1}One module reads private keys}{74}{section.10.1}%
+\contentsline {section}{\numberline {10.2}The file backend}{74}{section.10.2}%
+\contentsline {section}{\numberline {10.3}What the file backend is not}{76}{section.10.3}%
+\contentsline {section}{\numberline {10.4}The interface, and what it is for}{77}{section.10.4}%
+\contentsline {section}{\numberline {10.5}Moving it behind a PKCS\#11 token}{78}{section.10.5}%
+\contentsline {part}{IV\hspace {1em}The Wires and the Vault}{81}{part.4}%
+\contentsline {chapter}{\numberline {11}RSCP/1, Frame by Frame}{82}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Why a small protocol}{82}{section.11.1}%
+\contentsline {section}{\numberline {11.2}The four messages}{83}{section.11.2}%
+\contentsline {section}{\numberline {11.3}The key agreement}{84}{section.11.3}%
+\contentsline {section}{\numberline {11.4}The session keys}{85}{section.11.4}%
+\contentsline {section}{\numberline {11.5}The record format}{86}{section.11.5}%
+\contentsline {section}{\numberline {11.6}The one implementation detail that will bite you}{87}{section.11.6}%
+\contentsline {chapter}{\numberline {12}Three Keys at Rest}{90}{chapter.12}%
+\contentsline {section}{\numberline {12.1}The shape of the problem}{90}{section.12.1}%
+\contentsline {section}{\numberline {12.2}Why a KEM cannot wrap a key}{91}{section.12.2}%
+\contentsline {section}{\numberline {12.3}Opening it}{91}{section.12.3}%
+\contentsline {section}{\numberline {12.4}Rewrapping without re-encrypting}{92}{section.12.4}%
+\contentsline {section}{\numberline {12.5}What this does not give you}{93}{section.12.5}%
+\contentsline {section}{\numberline {12.6}How this compares with HPKE}{94}{section.12.6}%
+\contentsline {chapter}{\numberline {13}The Log, the Root, the Seal}{97}{chapter.13}%
+\contentsline {section}{\numberline {13.1}What a log is for}{97}{section.13.1}%
+\contentsline {section}{\numberline {13.2}The chain}{97}{section.13.2}%
+\contentsline {section}{\numberline {13.3}The Merkle root}{98}{section.13.3}%
+\contentsline {section}{\numberline {13.4}The seal}{99}{section.13.4}%
+\contentsline {section}{\numberline {13.5}The order of the checks, which is the bug this project had}{99}{section.13.5}%
+\contentsline {section}{\numberline {13.6}Where the anchor goes}{101}{section.13.6}%
+\contentsline {part}{V\hspace {1em}Running It}{103}{part.5}%
+\contentsline {chapter}{\numberline {14}From Zero to a Working Domain}{104}{chapter.14}%
+\contentsline {section}{\numberline {14.1}What you need before you start}{104}{section.14.1}%
+\contentsline {section}{\numberline {14.2}Step one: look at what you have}{105}{section.14.2}%
+\contentsline {section}{\numberline {14.3}Step two: forge a root}{105}{section.14.3}%
+\contentsline {section}{\numberline {14.4}Step three: issue a leaf}{106}{section.14.4}%
+\contentsline {section}{\numberline {14.5}Step four: propose, sign, check}{107}{section.14.5}%
+\contentsline {section}{\numberline {14.6}Step five: the channel, the vault and the log}{107}{section.14.6}%
+\contentsline {section}{\numberline {14.7}Step six: run the tests}{108}{section.14.7}%
+\contentsline {section}{\numberline {14.8}The first deployment checklist}{109}{section.14.8}%
+\contentsline {chapter}{\numberline {15}Three Deployments}{112}{chapter.15}%
+\contentsline {section}{\numberline {15.1}Why deployments, and not features}{112}{section.15.1}%
+\contentsline {section}{\numberline {15.2}A clinic}{112}{section.15.2}%
+\contentsline {subsection}{\numberline {15.2.1}The shape}{112}{subsection.15.2.1}%
+\contentsline {subsection}{\numberline {15.2.2}What changes}{113}{subsection.15.2.2}%
+\contentsline {subsection}{\numberline {15.2.3}What they get wrong first}{113}{subsection.15.2.3}%
+\contentsline {section}{\numberline {15.3}A law firm}{114}{section.15.3}%
+\contentsline {subsection}{\numberline {15.3.1}The shape}{114}{subsection.15.3.1}%
+\contentsline {subsection}{\numberline {15.3.2}What changes}{115}{subsection.15.3.2}%
+\contentsline {subsection}{\numberline {15.3.3}What they get wrong first}{115}{subsection.15.3.3}%
+\contentsline {section}{\numberline {15.4}A research group}{116}{section.15.4}%
+\contentsline {subsection}{\numberline {15.4.1}The shape}{116}{subsection.15.4.1}%
+\contentsline {subsection}{\numberline {15.4.2}What changes}{116}{subsection.15.4.2}%
+\contentsline {subsection}{\numberline {15.4.3}What they get wrong first}{116}{subsection.15.4.3}%
+\contentsline {chapter}{\numberline {16}Extending It, and the Limits You Still Owe}{119}{chapter.16}%
+\contentsline {section}{\numberline {16.1}Extending the algorithm registry}{119}{section.16.1}%
+\contentsline {section}{\numberline {16.2}Extending the custody backend}{119}{section.16.2}%
+\contentsline {section}{\numberline {16.3}Extending the monitor}{120}{section.16.3}%
+\contentsline {section}{\numberline {16.4}Publishing the anchor}{121}{section.16.4}%
+\contentsline {section}{\numberline {16.5}The ledger of what this does not stop}{121}{section.16.5}%
+\contentsline {section}{\numberline {16.6}What would have to be true for this to be worth building}{124}{section.16.6}%
+\contentsline {section}{\numberline {16.7}Where to go next}{124}{section.16.7}%
+\contentsline {chapter}{What's Next}{126}{chapter*.40}%
+\contentsline {chapter}{Glossary}{128}{chapter*.41}%
+\contentsline {chapter}{Notes and References}{133}{chapter*.42}%
+\contentsline {chapter}{Further Reading}{140}{chapter*.43}%
+\contentsline {chapter}{Acknowledgments}{143}{chapter*.44}%
+\contentsline {chapter}{About the Author}{145}{chapter*.45}%
+\contentsline {chapter}{Colophon}{146}{chapter*.46}%
