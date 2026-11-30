@@ -14,7 +14,7 @@ Agent Is Not*
 | | |
 |---|---|
 | Pages | 176 text pages, plus the full-bleed front and back covers (178 leaves) |
-| Words | 37,556 |
+| Words | 37,557 |
 | Chapters | 16, in five parts |
 | Figures | 16, all computed from the standards or the code |
 | Tables | 18 |

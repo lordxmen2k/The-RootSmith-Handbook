@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex 2026.11.27)  30 NOV 2026 16:50
+This is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex 2026.11.27)  30 NOV 2026 16:53
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -3027,13 +3027,7 @@ Underfull \hbox (badness 1102) in paragraph at lines 94--99
 ] [149] [150
 
 
-]
-Underfull \hbox (badness 10000) in paragraph at lines 736--736
-\TU/Outfit(0)/b/n/10 Source repository \TU/DejaVuSansMono(0)/m/n/10 github.com/
-lordxmen2k/The-RootSmith-
- []
-
-[151
+] [151
 
 ]) [152]
 File: ../figures/cover_back.pdf Graphic file (type pdf)
