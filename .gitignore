@@ -1,1 +1,7 @@
-output/
+# build artefacts: the rendered page images and the contact sheets used
+# to inspect the book, and the scratch copies made before a repair pass
+.render/
+.figpreview/
+.figs_sheet*.png
+.bak/
+.test/

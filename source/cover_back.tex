@@ -1,0 +1,102 @@
+% =====================================================================
+%  Back cover — The RootSmith Handbook
+%  Typeset standalone at the 6 x 9 in trim, full bleed.
+%  Vertical positions are measured in inches from the foot of the page.
+% =====================================================================
+\documentclass{article}
+\usepackage[paperwidth=6in,paperheight=9in,margin=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{microtype}
+
+\setmainfont[
+  UprightFont={Outfit Regular}, BoldFont={Outfit Bold},
+  ItalicFont={Outfit Regular}, ItalicFeatures={FakeSlant=0.20},
+  BoldItalicFont={Outfit Bold}, BoldItalicFeatures={FakeSlant=0.20},
+  Ligatures={TeX}]{Outfit}
+\setsansfont[
+  UprightFont={Outfit Regular}, BoldFont={Outfit Bold},
+  ItalicFont={Outfit Regular}, ItalicFeatures={FakeSlant=0.20},
+  BoldItalicFont={Outfit Bold}, BoldItalicFeatures={FakeSlant=0.20},
+  Ligatures={TeX}]{Outfit}
+\setmonofont[
+  UprightFont={DejaVu Sans Mono}, BoldFont={DejaVu Sans Mono Bold},
+  Ligatures={TeX}]{DejaVu Sans Mono}
+
+\definecolor{ground}{HTML}{0A2540}
+
+% ---- Standing identity, shared with the book and the front cover --------
+\input{identity.tex}
+\definecolor{accent}{HTML}{8FD6C0}
+\definecolor{accenttwo}{HTML}{E0A458}
+\definecolor{txt}{HTML}{E6EBEF}
+\definecolor{dim}{HTML}{9FB4C4}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay]
+  % ---- the plate, full bleed ---------------------------------------------
+  \node[anchor=south west,inner sep=0] at (current page.south west)
+    {\includegraphics[width=\paperwidth,height=\paperheight]{../figures/cover_back_art.png}};
+
+  % ---- title --------------------------------------------------------------
+  \node[anchor=south west,inner sep=0,text=accent] at ([xshift=0.90in,yshift=8.86in]current page.south west)
+    {\fontsize{7.6}{9.0}\selectfont\sffamily
+     \addfontfeatures{LetterSpace=22}THE ROOTSMITH HANDBOOK};
+
+  \node[anchor=south west,inner sep=0,text=txt,align=left] at ([xshift=0.90in,yshift=8.18in]current page.south west)
+    {\fontsize{16.6}{20}\selectfont\sffamily\bfseries
+     You Are the Certificate Authority,\\
+     and Your Agent Is Not};
+
+  % ---- the blurb -----------------------------------------------------------
+  \node[anchor=north west,inner sep=0,text=txt,align=justify,
+        text width=4.32in] at ([xshift=0.90in,yshift=7.80in]current page.south west)
+    {\fontsize{8.9}{12.2}\selectfont\sffamily
+     Every TLS connection you make rests on a chain of signatures that
+     begins at a root certificate compiled into a program on your
+     machine. Somebody decided that the bytes in that file constitute a
+     trusted statement about the identity of a server. Nobody elected
+     them.
+
+     That is the arrangement working as designed, and it is genuinely
+     hard. But it is also a permission --- the permission to say that a
+     particular string of bytes is the truth about a particular host ---
+     and it is not necessary. For a clinic, a law firm or a research
+     group whose traffic never leaves the building, the right answer may
+     be to hold the anchor yourself.
+
+     This book is the handbook for doing that. It works through the
+     mathematics of the post-quantum primitives from first principles,
+     with the sizes and the security categories quoted out of the
+     standards themselves; it specifies the certificate format, the
+     intent record, the reference monitor's rules, the channel's frames,
+     the sealed envelope and the audit log, in enough detail to
+     implement; and it takes the reader from an empty directory to a
+     working trust domain at a keyboard.
+
+     It also says what the design does not stop. The channel has not
+     been audited. Prompt injection is not solved, and no signature
+     scheme will solve it. A compromised host defeats everything here.
+     The argument is not that the system is safe; it is that the boundary
+     is where you put it, that you can account for everyone inside it,
+     and that a model can be entirely untrusted and still be useful.};
+
+  % ---- credits -------------------------------------------------------------
+  \fill[accenttwo] ([xshift=0.90in,yshift=1.20in]current page.south west)
+         rectangle ([xshift=1.48in,yshift=1.22in]current page.south west);
+
+  \node[anchor=south west,inner sep=0,text=txt] at ([xshift=0.90in,yshift=0.86in]current page.south west)
+    {\fontsize{11.6}{13.4}\selectfont\sffamily\bfseries GERALD ENRIQUE NELSON MC KENZIE};
+
+  \node[anchor=south west,inner sep=0,text=dim,align=left] at ([xshift=0.90in,yshift=0.42in]current page.south west)
+    {\fontsize{8.2}{11.0}\selectfont\sffamily
+     \bookImprint\enspace\textperiodcentered\enspace \bookEdition\\
+     \bookLicense\enspace\textperiodcentered\enspace DOI \bookDOI};
+\end{tikzpicture}
+\null
+\end{document}

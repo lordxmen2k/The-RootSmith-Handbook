@@ -1,0 +1,38 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces The dependency ledger. Every row names a party whose permission is relied upon; the right column is the state of affairs when the row is removed. The table is the whole argument for the design in one page, and Chapter~\ref {ch:limits} is the version with the footnotes.\relax }}{8}{table.caption.4}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces The transition schedule for the digital signature families, as stated in Table 2 of NIST IR 8547. The dates are the schedule; the replacement column is this book's recommendation, and the reasoning for it is Chapter~\ref {ch:slh}.\relax }}{15}{table.caption.6}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces The post-quantum security categories, from Table 1 of NIST IR 8547. Each is defined by a reference primitive whose security is a floor for the metrics that matter. This is a deliberate change from the bit-length convention of SP 800-57: because the cost of a future quantum computer cannot be predicted accurately, the category is anchored to something that can be analysed.\relax }}{16}{table.caption.7}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces The ML-KEM parameter sets and the sizes of their keys and ciphertexts, from Tables 2 and 3 of FIPS 203. Here $n = 256$ and $q = 3329$ in all three. \textbf {ek} is the encapsulation key, \textbf {dk} the decapsulation key, \textbf {ct} the ciphertext and \textbf {ss} the shared secret, which is 32 bytes in all three because it is always the output of a hash.\relax }}{25}{table.caption.10}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces The ML-DSA parameter sets, from Table 2 of FIPS 204. ML-DSA-65 is the middle set: security category 3, matching the 192-bit classical reference of NIST IR 8547's Table 1. It is the set used for the leaf certificates and the live channel in RootSmith.\relax }}{27}{table.caption.11}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Six of the twelve SLH-DSA parameter sets, from Table 2 of FIPS 205. The \emph {s} sets use a smaller tree and produce shorter signatures; the \emph {f} sets use a larger tree, sign faster, and produce longer signatures. The SHA2 and SHAKE variants differ only in the hash function: SHA2 uses SHA-256 and SHA-512, SHAKE uses the extendable-output functions. The first row is the set this design uses, for the audit seal.\relax }}{34}{table.caption.13}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces The split. The rule is simple: use the conjectural scheme where the signature's lifetime is bounded by a migration you control, and the provable one where it is not.\relax }}{35}{table.caption.14}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces The hybrid in one table. The left column is what the construction guarantees; the right column is what it does not, and the right column is where the operational failures live.\relax }}{46}{table.caption.16}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces The certificate format. Every field is canonicalised before it is signed, and the canonical form is the RFC~8785 subset described in Chapter~\ref {ch:intent}.\relax }}{54}{table.caption.19}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Where the formats differ. The size is comparable, because in both cases the signatures are the bulk of the document. What differs is the number of concepts the verifier has to understand.\relax }}{57}{table.caption.20}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {8.1}{\ignorespaces The intent record. The first six fields are what the actor asserts. The next three are what binds that assertion to bytes and to context. The last three are what make the statement a statement rather than a suggestion.\relax }}{64}{table.caption.22}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {9.1}{\ignorespaces The elements of a grant. Anything not granted is denied; there is no default-allow path and no implicit permission.\relax }}{71}{table.caption.25}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {10.1}{\ignorespaces The keystore's operations. The last two are the only path to a signature in the entire project, and both of them read the secret from disk at the moment of signing.\relax }}{78}{table.caption.27}%
+\contentsline {table}{\numberline {10.2}{\ignorespaces The \texttt {KeyCustody} interface. Five methods, and none of them returns a secret. A backend that holds keys in hardware implements the same five methods and the rest of the system is unchanged.\relax }}{80}{table.caption.28}%
+\contentsline {table}{\numberline {10.3}{\ignorespaces The mapping from the custody interface to PKCS\#11. A composite signature is two signing operations against the same key store, one per mechanism.\relax }}{81}{table.caption.29}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {11.1}{\ignorespaces The four messages. The server's signature covers the transcript including the client's hello and the server's hello; the client's covers the same plus the server's verify.\relax }}{87}{table.caption.31}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {12.1}{\ignorespaces The sealed envelope. What is stored on disk is the KEM ciphertext, the wrapped data key and the payload ciphertext. The data key itself exists only in memory, while the payload is being read or written.\relax }}{96}{table.caption.34}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {13.1}{\ignorespaces The seal. It carries the entry count as well as the root, and the reason is not tidiness: a root alone cannot distinguish ``the log has grown'' from ``the log was replaced with a different history that ends in the same root'', and the count makes truncation visible.\relax }}{104}{table.caption.36}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {15.1}{\ignorespaces The same architecture, three configurations. The architecture does not change; the grants, the lifetimes and the publication targets do.\relax }}{122}{table.caption.37}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {16.1}{\ignorespaces The ledger, first the boundary and the host. The last column is not a solution for most of these; it is what an operator has to do instead.\relax }}{127}{table.caption.38}%
+\contentsline {table}{\numberline {16.2}{\ignorespaces The ledger, continued: the data, the anchor and the log. The last row has no mitigation at all, and it is the one to read twice.\relax }}{128}{table.caption.39}%

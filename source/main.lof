@@ -1,0 +1,33 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces The three permissions an ordinary deployment delegates, and the single anchor that replaces all three in a self-hosted trust domain. The left column is what happens by default; the right column is what RootSmith does instead. The DNS row is marked out of scope: RootSmith does not touch name resolution, and Chapter~\ref {ch:limits} says why that is a deliberate limitation rather than an oversight.\relax }}{5}{figure.caption.3}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces What a quantum adversary costs, by primitive. Grover's algorithm turns an $n$-bit key search into an $n/2$-bit search, so AES-256 retains about $128$ bits. Shor's algorithm does not slow down the classical arithmetic at all; it replaces it with a polynomial-time quantum algorithm, which is why RSA and elliptic-curve key establishment have no quantum equivalent of AES-256's margin.\relax }}{13}{figure.caption.5}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces The two clocks. Key establishment has to be replaced by 2030, because a captured session key decrypts the traffic and the traffic is only as good as the moment of capture. Signatures have to be replaced by 2031 for live use, and the long-lived ones --- a root, an audit seal --- have no deadline at all, because a signature whose forgery becomes cheap in thirty years rewrites thirty years of history.\relax }}{17}{figure.caption.8}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces The two uses of the same hardness. On the left, the public value $b = As + e$ is the whole of the public key in a KEM: the recipient's decapsulation key can recover the shared secret from it, and nobody else can. On the right, a signature scheme built on the short-integer-solution problem hides a short vector in a public matrix, and the signer's ability to produce it --- and only the signer to produce it --- is the signature.\relax }}{24}{figure.caption.9}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces The SLH-DSA structure. A message digest selects a leaf in each of the FORS trees; each leaf is authenticated by a WOTS+ signature; and each WOTS+ public key is itself authenticated by the hypertree, whose authentication path is what the signature carries. Every element in the picture is a hash function, and the only assumption anywhere in it is that the hash is hard to invert.\relax }}{32}{figure.caption.12}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces The hybrid agreement. Two independent secrets are produced, one by a post-quantum key encapsulation and one by an elliptic-curve exchange, and they are concatenated and expanded. An adversary must defeat both to learn the session key; an adversary who defeats one has learned nothing.\relax }}{41}{figure.caption.15}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces The full derivation, from the two agreements to the two traffic keys. The public transcript is the salt; the direction labels are what stop the two peers from encrypting with each other's keys.\relax }}{48}{figure.caption.17}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces The certificate document. It is canonical JSON, with one extra member: \texttt {signatures}, holding one signature per algorithm in the issuer's suite. The signed bytes are the canonical form of the document with \texttt {signatures} removed, so the signature covers every field except itself.\relax }}{55}{figure.caption.18}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces The five layers, and where the trust domain sits. Everything above the bottom layer is replaceable without changing it; the bottom layer is the one thing that cannot be replaced casually, which is why it gets the hash-based signature.\relax }}{60}{figure.caption.21}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {8.1}{\ignorespaces An intent, its binds, and the signature that covers them. The proposer supplies the left-hand box and cannot produce the signature. The signer supplies the signature and cannot change the binds.\relax }}{63}{figure.caption.23}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {9.1}{\ignorespaces The monitor's decision. Each step is arithmetic over bytes that the model did not write: the request's own method and path determine the tool, the signed intent supplies the claim, the runtime supplies the observed context, and the policy supplies the permission.\relax }}{70}{figure.caption.24}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {10.1}{\ignorespaces The custody seam. The agent proposes; the signer holds the key; the boundary is where the key actually lives. The third box is the one that changes when the deployment grows up.\relax }}{78}{figure.caption.26}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {11.1}{\ignorespaces The handshake. Each signature is in its own frame, so a signature always covers a transcript prefix that excludes the signature itself --- the shape TLS~1.3 uses with \texttt {CertificateVerify}.\relax }}{87}{figure.caption.30}%
+\contentsline {figure}{\numberline {11.2}{\ignorespaces A record and its additional authenticated data. The digest in the additional data is the running transcript, so a record cannot be replayed onto a different session.\relax }}{90}{figure.caption.32}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {12.1}{\ignorespaces Three keys. The data key encrypts the payload; the key-encryption key wraps the data key; the key-encryption key comes from an ML-KEM shared secret. The middle layer is what makes rewrapping possible.\relax }}{94}{figure.caption.33}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {13.1}{\ignorespaces The three mechanisms. The chain detects alteration and deletion from the middle; the Merkle root commits to the whole history in 32 bytes; the seal is a signature over the root and the entry count.\relax }}{102}{figure.caption.35}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

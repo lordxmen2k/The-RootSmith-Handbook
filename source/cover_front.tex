@@ -1,0 +1,82 @@
+% =====================================================================
+%  Front cover — The RootSmith Handbook
+%  Typeset standalone at the 6 x 9 in trim, full bleed.
+%  Vertical positions are measured in inches from the foot of the page.
+%  The plate beneath is a blueprint of the RSCP/1 handshake and the sealed
+%  envelope; the typography is set over it in the same palette.
+% =====================================================================
+\documentclass{article}
+\usepackage[paperwidth=6in,paperheight=9in,margin=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{microtype}
+
+\setmainfont[
+  UprightFont={Outfit Regular}, BoldFont={Outfit Bold},
+  ItalicFont={Outfit Regular}, ItalicFeatures={FakeSlant=0.20},
+  BoldItalicFont={Outfit Bold}, BoldItalicFeatures={FakeSlant=0.20},
+  Ligatures={TeX}]{Outfit}
+\setsansfont[
+  UprightFont={Outfit Regular}, BoldFont={Outfit Bold},
+  ItalicFont={Outfit Regular}, ItalicFeatures={FakeSlant=0.20},
+  BoldItalicFont={Outfit Bold}, BoldItalicFeatures={FakeSlant=0.20},
+  Ligatures={TeX}]{Outfit}
+\setmonofont[
+  UprightFont={DejaVu Sans Mono}, BoldFont={DejaVu Sans Mono Bold},
+  Ligatures={TeX}]{DejaVu Sans Mono}
+
+\definecolor{ground}{HTML}{0A2540}
+
+% ---- Standing identity, shared with the book and the back cover --------
+\input{identity.tex}
+\definecolor{accent}{HTML}{8FD6C0}
+\definecolor{accenttwo}{HTML}{E0A458}
+\definecolor{txt}{HTML}{E6EBEF}
+\definecolor{dim}{HTML}{9FB4C4}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay]
+  % ---- the plate, full bleed ---------------------------------------------
+  \node[anchor=south west,inner sep=0] at (current page.south west)
+    {\includegraphics[width=\paperwidth,height=\paperheight]{../figures/cover_front_art.png}};
+
+  % ---- title block ---------------------------------------------------------
+  \node[anchor=south west,inner sep=0,text=accent] at ([xshift=0.62in,yshift=8.86in]current page.south west)
+    {\fontsize{7.6}{9.0}\selectfont\sffamily
+     \addfontfeatures{LetterSpace=22}\MakeUppercase{A handbook for running it yourself}};
+
+  \node[anchor=south west,inner sep=0,text=txt] at ([xshift=0.62in,yshift=8.40in]current page.south west)
+    {\fontsize{30}{33}\selectfont\sffamily\bfseries THE ROOTSMITH};
+
+  \node[anchor=south west,inner sep=0,text=txt] at ([xshift=0.62in,yshift=7.96in]current page.south west)
+    {\fontsize{30}{33}\selectfont\sffamily\bfseries HANDBOOK};
+
+  \node[anchor=south west,inner sep=0,text=accent,align=left] at ([xshift=0.62in,yshift=7.50in]current page.south west)
+    {\fontsize{12.0}{14.5}\selectfont\sffamily
+     You Are the Certificate Authority,\\
+     and Your Agent Is Not};
+
+  % ---- credits -------------------------------------------------------------
+  \node[anchor=south west,inner sep=0,text=txt] at ([xshift=0.62in,yshift=2.20in]current page.south west)
+    {\fontsize{12.4}{14.4}\selectfont\sffamily\bfseries GERALD ENRIQUE};
+
+  \node[anchor=south west,inner sep=0,text=txt] at ([xshift=0.62in,yshift=1.92in]current page.south west)
+    {\fontsize{12.4}{14.4}\selectfont\sffamily\bfseries NELSON MC KENZIE};
+
+  \fill[accenttwo] ([xshift=0.62in,yshift=1.80in]current page.south west)
+         rectangle ([xshift=1.20in,yshift=1.82in]current page.south west);
+
+  \node[anchor=south west,inner sep=0,text=dim,align=left] at ([xshift=0.62in,yshift=1.10in]current page.south west)
+    {\fontsize{8.4}{11.6}\selectfont\sffamily
+     \bookImprint\\
+     \bookEdition\\
+     Licensed under the \bookLicense\\
+     DOI \bookDOI};
+\end{tikzpicture}
+\null
+\end{document}
