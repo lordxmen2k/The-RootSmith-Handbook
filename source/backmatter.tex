@@ -610,6 +610,11 @@ publicly verifiable.
 \clearpage
 
 % ---- Index -------------------------------------------------------------------
+% \printindex does not add itself to the contents, so the entry is added
+% here. The heading is the one \printindex prints, on the same page as
+% the entries: a heading page of its own leaves a near-empty page.
+\addcontentsline{toc}{chapter}{Index}
+\markboth{Index}{Index}
 \printindex
 \clearpage
 

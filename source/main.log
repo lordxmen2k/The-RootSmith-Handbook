@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex 2026.11.27)  30 NOV 2026 17:25
+This is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex 2026.11.27)  30 NOV 2026 17:33
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -3034,7 +3034,7 @@ File: ../figures/cover_back.pdf Graphic file (type pdf)
 
 ] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: C1B5CC2472EEBA62F99DD3E813797097;28299.
+(rerunfilecheck)             Checksum: ED17EB38B08A3485C76B756B3EC7FCBD;28376.
  ) 
 Here is how much of TeX's memory you used:
  48203 strings out of 478760

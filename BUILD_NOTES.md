@@ -14,7 +14,7 @@ Agent Is Not*
 | | |
 |---|---|
 | Pages | 170 text pages, plus the full-bleed front and back covers (172 leaves) |
-| Words | 37,572 |
+| Words | 37,613 |
 | Chapters | 16, in five parts |
 | Figures | 16, all computed from the standards or the code |
 | Tables | 18 |
@@ -115,6 +115,10 @@ sweep, and fixed at the cause.
     whatever the parity, and the book has no blank pages at all. The
     books in this set are a mixture on this point; the decision is
     recorded rather than inherited.
+15. **The index was missing from the contents.** `\printindex` does not
+    add itself, and the book had no entry for it. The entry is now
+    added, and every back-matter entry in the contents was checked
+    against the page it actually falls on.
 
 ## 5. One correction to the project this book describes
 

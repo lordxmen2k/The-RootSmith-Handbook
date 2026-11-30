@@ -132,6 +132,7 @@
 \contentsline {chapter}{Glossary}{128}{chapter*.41}%
 \contentsline {chapter}{Notes and References}{133}{chapter*.42}%
 \contentsline {chapter}{Further Reading}{140}{chapter*.43}%
+\contentsline {chapter}{Index}{142}{chapter*.43}%
 \contentsline {chapter}{Acknowledgments}{143}{chapter*.44}%
 \contentsline {chapter}{About the Author}{145}{chapter*.45}%
 \contentsline {chapter}{Colophon}{146}{chapter*.46}%
