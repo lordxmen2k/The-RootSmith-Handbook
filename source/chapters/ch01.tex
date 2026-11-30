@@ -1,0 +1,259 @@
+% =====================================================================
+%  Chapter 1 — The Three Permissions You Were Never Given
+% =====================================================================
+\chapter{The Three Permissions You Were Never Given}
+\label{ch:permissions}
+
+\section{A clinic with three hundred thousand records}
+
+Consider a clinic with three hundred thousand patient records. It is not a
+technology company and it has no security department. It has one person whose
+job title contains the word \emph{compliance}, and that person has a list.
+
+On the list is encryption at rest and in transit. The vendor who supplies the
+practice-management software says the records are encrypted in transit, because
+the connection to their server is TLS, and the vendor who hosts it says the
+records are encrypted at rest, because the disks are encrypted. Both statements
+are true and neither one is the question the compliance officer is asking. The
+question is: \emph{who could get to the key?}
+
+The answer, in almost every deployment, is that the key is somewhere in a
+building owned by somebody else, and the person who can get to the key is
+somebody with an account at a company whose business model is not to lose the
+customer. That is a fine answer for a restaurant. For a clinic, it is a
+permanent structural dependency, and it is not a technical one: no amount of
+protocol work removes it.
+
+This book is about building the alternative, and about being honest about what
+the alternative costs.
+
+\section{The permission to say a certificate is valid}
+
+Every TLS connection you have ever made rests on a chain of signatures that
+begins at a root certificate compiled into a program on your machine. Somebody
+decided that the bytes in that file constitute a trusted statement about the
+identity of a server. Nobody elected them. They were selected by a commercial
+arrangement, and their continuing authority is a matter of policy that is
+revised by a committee.
+
+That is the arrangement working as designed, and it is genuinely hard. The
+system has to serve millions of unrelated parties who do not know or trust
+each other, and it does so at a scale that makes universal agreement on a
+single root list impossible to imagine as anything but a decentralisation. But
+notice what the arrangement actually is: a \emph{permission}. It is the
+permission to say that a particular string of bytes is the truth about a
+particular domain name, and every participant in it has voluntarily accepted
+that permission on behalf of someone else.
+
+What the arrangement is \emph{not} is necessary. It is one way to solve the
+problem of mutual authentication between parties who do not know each other,
+and it is the right way when you do not know each other. It is the wrong way
+when the two parties are, in the simplest possible sense, the same organisation:
+a hospital and its own records, a law firm and its own files, a research group
+and its own instruments.
+
+\subsection{What you take on}
+
+Forge your own root and you accept four obligations.
+
+\textbf{You become the certificate authority.} In the strict sense of the
+term: you are the entity that decides which leaf certificates are valid and
+which are not, and there is no higher authority to appeal to. The root is a
+private key. It must be held offline, and ``offline'' has to mean something
+more rigorous than ``on a shelf in the server room''.
+
+\textbf{You lose interoperability.} A certificate your own root signed is
+trusted by your software and nothing else. No browser will accept it. Any tool
+that validates against a system trust store --- most enterprise proxies, most
+mail clients, most mobile operating systems --- will reject it. This is not a
+bug in your implementation; it is the definition of a private trust domain.
+
+\textbf{You inherit the whole problem.} A public CA handles revocation,
+key rollover, audit, incident response and the boring work of keeping a
+registry. You now handle all of it, for a population of keys small enough to
+know by name.
+
+\textbf{You keep the authority, and only you.} This is the part that matters
+most and that is usually said worst. The moment you forge the root, the set of
+parties who can read your data, forge credentials for your services, or
+impersonate your identity to a third party, is exactly the set of parties who
+can reach your root key. There is no larger set, and no smaller one either. The
+guarantee you have bought is not that you are safe; it is that the boundary is
+where you put it and that you can account for everyone inside it.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{../figures/fig_permissions.pdf}
+\caption{The three permissions an ordinary deployment delegates, and the
+single anchor that replaces all three in a self-hosted trust domain. The
+left column is what happens by default; the right column is what RootSmith
+does instead. The DNS row is marked out of scope: RootSmith does not touch
+name resolution, and Chapter~\ref{ch:limits} says why that is a deliberate
+limitation rather than an oversight.}
+\label{fig:permissions}
+\end{figure}
+
+\section{The permission to say a name resolves}
+
+The second permission is smaller and stranger. When you type
+\code{https://clinic.example}, a DNS resolver tells you which IP address to
+connect to, and the TLS handshake then proves that the server at that address
+holds the key for \code{clinic.example}. The two mechanisms are separate, and
+the second one depends on the first being honest.
+
+RootSmith does not touch DNS. It is not that the problem is hard --- DNSSEC
+exists, and there is a live standards-track effort to give it
+post-quantum signatures --- but that the problem is \emph{about names}, and
+RootSmith's whole design decision is that names are not its business. The
+design assumes that the parties already know how to reach each other, which
+is true of a clinic's internal services, a law firm's document server, and a
+research group's instrument controller, and is not true of a website.
+
+The practical consequence for anyone following this book: you still need DNS
+for anything the public can reach, and you still need a certificate for it,
+and you can have both. The trust domain described here runs beside the WebPKI
+rather than replacing it.
+
+\section{The permission to say a machine is trustworthy}
+
+The third permission is the newest, and the one whose language has run ahead
+of its deployment. \emph{Remote attestation} is the attempt to let a remote
+party check that a machine is in a known state --- that it booted from
+measuredsigned firmware, that its secrets are sealed under a hardware key, that
+the process it is running is the process it claims to be running. RFC~9334
+sets out the architecture; the SEAT working group has been filling in the use
+cases since.
+
+The mechanism is sound and it is genuinely useful. It is also, for almost
+every organisation that would want it, a dependency on somebody else's
+infrastructure: the attestation service, the confidential-computing platform,
+the cloud's key-management service, or a hardware vendor's equivalent. And
+attestation answers a question that is easy to confuse with the one you
+actually have. It answers \emph{is this machine in the expected state?}. It
+does not answer \emph{should this action be permitted?}, and it certainly does
+not answer \emph{did the model read what it says it read?}.
+
+RootSmith's answer to the third permission is not to answer it. There is no
+attestation service in the design, and the threat model says so in as many
+words: a compromised endpoint defeats everything in the book, because if the
+attacker owns the machine they own the model, the keystore and the plaintext.
+The design's answer is to make that window as small as possible by keeping the
+signing key on separate hardware --- which is Chapter~\ref{ch:keystore} --- and
+to be explicit that the remainder is the operator's problem.
+
+\begin{deeper}{What the literature says about the third permission}
+The standards-track work is careful, and the gap between what is specified and
+what is deployed is still wide. The SEAT working group's use cases
+(\texttt{draft-ietf-seat-use-cases}) describe tying attestation to a secure
+channel; the RATS architecture (RFC~9334) separates attesters, relying parties
+and verifiers; and a series of drafts --- from early attestation in TLS through
+to attested workload identity in confidential computing --- covers the ways it
+might be used. The agent-identity side has its own track: the WIMSE working
+group's \emph{AIMS} and the LAMPS-adjacent proposals for agent public key
+infrastructure all assume an attestation substrate exists. RootSmith assumes
+one does not, and pays for that assumption in Chapter~\ref{ch:keystore}.
+\end{deeper}
+
+\section{What you give up, and what you keep}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.35in}X X@{}}
+\toprule
+\textbf{Dependency} & \textbf{Ordinary deployment} & \textbf{RootSmith} \\
+\midrule
+Certificate authority & A commercial CA issues certificates your clients
+already accept & You forge a root; only software you control accepts its
+leaves \\
+\addlinespace
+Browser or OS trust store & The root list decides what is trusted & No root
+list; the trust anchor is pinned in your own configuration \\
+\addlinespace
+Cloud attestation service & The platform attests the machine & No attestation;
+a compromised host defeats the design and the book says so \\
+\addlinespace
+DNS operator & The resolver says which host is which & Out of scope; RootSmith
+authenticates peers, it does not name them \\
+\addlinespace
+Ledger or consensus network & Not usually present; where used, it is proposed
+for PKI & None; Certificate Transparency already provides the append-only
+public log, and it is not a blockchain \\
+\addlinespace
+Commercial HSM or KMS & A cloud service holds the key & Optional; the
+\code{KeyCustody} interface is the seam where hardware goes \\
+\bottomrule
+\end{tabularx}
+\caption{The dependency ledger. Every row names a party whose permission is
+relied upon; the right column is the state of affairs when the row is
+removed. The table is the whole argument for the design in one page, and
+Chapter~\ref{ch:limits} is the version with the footnotes.}
+\label{tab:dependencies}
+\end{table}
+
+What you keep is more interesting than what you give up.
+
+You keep the ability to decide, on your own schedule, when the cryptography
+changes. The post-quantum transition is not a project you have to schedule
+around a vendor's release date; it is a change to two files in your own
+configuration. You keep the ability to read what your own system is doing,
+because the software is a few thousand lines of readable Python and the
+formats are printed in this book. And you keep the ability to know exactly
+which keys exist, because you issued all of them.
+
+\section{When this is the wrong choice}
+
+A handbook that only ever argues for one answer is a pamphlet. This one is
+not for everyone, and the following cases are the ones where you should not
+follow it.
+
+\textbf{If you serve the public web.} A certificate your own root signed
+reaches nobody who has not been given your root. You would be running a
+private PKI for the world's benefit.
+
+\textbf{If you need third parties to verify you.} Verifiability without a
+public chain of trust is the thing this design gives up. If a regulator, an
+insurer or a counterparty has to check your signature with software you do not
+control, you need a public infrastructure for it --- and the right answer is
+Certificate Transparency, RFC~6962 and RFC~9162, which is append-only,
+publicly auditable, and already deployed.
+
+\textbf{If you cannot hold a root key offline.} The anchor is the entire
+design. An organisation whose operating discipline does not include a safe
+and an offline machine should not add a root to its list of responsibilities.
+
+\textbf{If the problem is the model, not the key.} RootSmith makes an agent's
+mistakes bounded. It does not make the agent competent, and it does not make
+the data correct. If the risk you are worried about is a model writing the
+wrong thing into a record, no signature scheme will help.
+
+\begin{keytakeaways}
+\item Three permissions are delegated by an ordinary deployment: who may say
+a certificate is valid, who may say a name resolves, and who may say a machine
+is trustworthy. RootSmith replaces the first and declines the third.
+\item Forging a root makes you the certificate authority, and the guarantee
+you buy is not safety --- it is that the boundary of your trust is where you
+put it and that you can account for everyone inside it.
+\item A private trust domain is not interoperable. No browser will accept it,
+and that is a property of private trust, not a defect in an implementation.
+\item The design does not replace the WebPKI, DNSSEC or attestation. It runs
+beside them, for the traffic that never leaves the organisation.
+\item The right answer for public verifiability is Certificate Transparency,
+which already exists, is append-only, and is not a blockchain.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``Self-hosting means you are safe from everyone.''} It means you
+have fewer dependencies, not that you are safe. The adversary who reaches your
+root key reaches everything, and the adversary who reaches your host reaches
+the model, the keystore and the plaintext.
+\item \textbf{``You can skip DNS and just use the certificate.''} A
+certificate proves the key at an address. It does not say which address that
+is. The two are separate mechanisms and RootSmith only replaces one of them.
+\item \textbf{``Attestation solves the agent problem.''} Attestation reports
+the state of a machine. The agent problem is about what the machine was
+persuaded to do, and no attestation token carries that.
+\item \textbf{``A blockchain PKI would remove the certificate authority
+entirely.''} It moves the authority rather than removing it, and it makes
+revocation unresolvable, which the published proposals say themselves.
+\end{commonmyths}

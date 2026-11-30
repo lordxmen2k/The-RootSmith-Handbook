@@ -1,0 +1,302 @@
+% =====================================================================
+%  Chapter 2 — The Clock That Matters
+% =====================================================================
+\chapter{The Clock That Matters}
+\label{ch:quantum}
+
+\section{What changes, and what does not}
+
+It is easy to overstate the quantum threat and easy to understate it. Both
+mistakes are common because the same word --- ``quantum'' --- covers two very
+different events.
+
+The first is a change in what can be computed. A large enough fault-tolerant
+quantum computer can factor integers and compute discrete logarithms in
+polynomial time, by Shor's algorithm, and that breaks every public-key scheme
+built on those problems: RSA, finite-field Diffie--Hellman, and elliptic-curve
+Diffie--Hellman. It also breaks the signature schemes built on them, which
+means it breaks not just the confidentiality of your data but the authenticity
+of everything you have ever signed with that key.
+
+The second is a change in how much work a brute-force search costs. Grover's
+algorithm searches an unstructured space of size $N$ in about $\sqrt{N}$
+queries, so a $256$-bit key search becomes a $128$-bit search. This is real
+and it is not catastrophic. AES-256 retains roughly $128$ bits of security
+against a quantum adversary, which is far beyond reach. The symmetric half of
+the stack was never the problem.
+
+So the exposure was always exactly two things: \emph{key agreement} and
+\emph{signatures}. Everything else in this book follows from that.
+
+\begin{seamnote}{The sentence to remember}
+Quantum computing does not break your disk encryption. It breaks the two
+mechanisms by which two parties who have never met agree on a secret, and by
+which a signature proves who sent something. That is why the migration is a
+matter of replacing two algorithms rather than rebuilding everything.
+\end{seamnote}
+
+\section{The estimates, and why they keep moving}
+
+How big a machine would it take? This is the number every organisation asks
+for, and the honest answer is that the number is an estimate of an estimate,
+and it has been moving in one direction for a decade.
+
+In 2021, Gidney and Eker\aa{} published a careful resource estimate for
+factoring a $2048$-bit RSA modulus: about eight hours of computation on a
+machine with roughly twenty million noisy qubits, given the error rates of
+superconducting qubits at the time. In 2025, Gidney revised it downward, to
+fewer than a million noisy qubits. In 2026, Webster and colleagues described
+an architecture using quantum LDPC codes --- a different error-correcting
+scheme, with a far lower overhead in physical qubits --- that reduced the
+estimate to about a hundred thousand physical qubits.
+
+The direction of travel is not in doubt. The magnitude is.
+
+The other half of the story is that the machines do not exist yet. The
+decisive result on the hardware side is Google's demonstration, in Nature in
+January 2025, of quantum error correction \emph{below} the surface code
+threshold: as the code distance grows, the logical error rate falls. That is
+the condition under which arbitrarily long computation becomes possible in
+principle, and it was the result the field had been working towards for
+thirty years. It is not a machine that breaks RSA. It is the removal of the
+main physical objection to the idea that one could exist.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{../figures/fig_quantum_cost.pdf}
+\caption{What a quantum adversary costs, by primitive. Grover's algorithm
+turns an $n$-bit key search into an $n/2$-bit search, so AES-256 retains
+about $128$ bits. Shor's algorithm does not slow down the classical
+arithmetic at all; it replaces it with a polynomial-time quantum algorithm,
+which is why RSA and elliptic-curve key establishment have no quantum
+equivalent of AES-256's margin.}
+\label{fig:quantum_cost}
+\end{figure}
+
+\begin{deeper}{Why the estimates move, and what that means for planning}
+Each of those numbers depends on assumptions that change: the physical error
+rate of a qubit, the overhead of the error-correcting code, the speed of the
+logical gates, and the cost of the classical decoding that has to keep pace.
+Change any one of them and the answer moves by an order of magnitude. The
+publication in 2026 that used LDPC codes did not improve the quantum computer
+at all; it improved the \emph{accounting} of how many physical qubits an
+existing machine would need, and the accounting had been the pessimistic
+part.
+
+The practical lesson is not that the date is known. It is that the date is
+unknown, the trend is monotone, and the cost of being wrong is asymmetric.
+Being early costs a migration. Being late costs the confidentiality of data
+that was encrypted in the interval, and that data cannot be recovered by
+migrating later --- which is why archival material is the hard case and why
+Chapter~\ref{ch:limits} treats it separately.
+\end{deeper}
+
+\section{What NIST published, and when}
+
+On 13 August 2024 the National Institute of Standards and Technology
+published three standards:
+
+\begin{itemize}
+\item \textbf{FIPS 203}, the Module-Lattice-Based Key-Encapsulation Mechanism
+Standard, defining ML-KEM. This is the key-agreement replacement.
+\item \textbf{FIPS 204}, the Module-Lattice-Based Digital Signature Standard,
+defining ML-DSA. This is the signature replacement that also performs well.
+\item \textbf{FIPS 205}, the Stateless Hash-Based Digital Signature Standard,
+defining SLH-DSA. This is the signature replacement whose security does not
+rest on a conjecture about algebra.
+\end{itemize}
+
+Part~II of this book is about those three, in detail, from first principles.
+The point of mentioning them here is the shape of the timeline: the standards
+existed, complete and final, four days after the first announcement of the
+algorithms that preceded them. There was no long period of provisional drafts
+during which an implementer had to guess.
+
+What followed was the slow part, and the slow part is not the standards. It
+is the libraries, the certificate formats, the hardware modules, the protocol
+extensions and the deployment. A standard is a document. A migration is a
+decade.
+
+\section{The transition instruction}
+
+On 27 October 2026 NIST published IR~8547, \emph{Transition to Post-Quantum
+Cryptography Standards}, which is the document that turns the standards into a
+schedule. Its content matters more to an implementer than any of the
+predecessor documents, because it states in terms what happens to the
+algorithms you are running now.
+
+The schedule has two clocks. National Security Memorandum~10 establishes 2035
+as the target for completing the transition, and Executive Order~14412 with
+OMB Memorandum~M-26-15 direct federal agencies to adopt post-quantum
+cryptography for key establishment by 31 December 2030 and for digital
+signatures by 31 December 2031. And NIST's own intention for its standards is
+now stated: quantum-vulnerable public-key cryptography is to be
+\emph{deprecated after 2030} and \emph{disallowed after 2035}.
+
+The three families this affects are exactly the three in FIPS~186:
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Family} & \textbf{Deprecated} & \textbf{Disallowed} & \textbf{What replaces it} \\
+\midrule
+ECDSA & after 2030 & after 2035 & ML-DSA, or SLH-DSA where the claim must
+outlive the migration \\
+\addlinespace
+EdDSA & after 2030 & after 2035 & The same, carried as the classical half of a
+composite signature \\
+\addlinespace
+RSA & after 2030 & after 2035 & ML-KEM for key establishment, ML-DSA or
+SLH-DSA for signatures \\
+\bottomrule
+\end{tabularx}
+\caption{The transition schedule for the digital signature families, as stated
+in Table 2 of NIST IR 8547. The dates are the schedule; the replacement
+column is this book's recommendation, and the reasoning for it is
+Chapter~\ref{ch:slh}.}
+\label{tab:transition}
+\end{table}
+
+IR~8547 also defines the three words that matter operationally, and they are
+worth quoting because organisations routinely use them loosely.
+\textbf{Acceptable} means approved for use in accordance with the associated
+guidance. \textbf{Deprecated} means the algorithm may still be used but that
+there is a security risk, and that the data owner must examine the risk and
+decide whether to continue. \textbf{Disallowed} means it is no longer allowed
+for the stated purpose. And \textbf{legacy use} means the algorithm may only
+be used to process already-protected information --- to decrypt data that was
+encrypted earlier, or to verify a signature made earlier --- which is the
+category that archival data falls into and the one with no clean exit.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}c l l@{}}
+\toprule
+\textbf{Category} & \textbf{Attack type} & \textbf{Example} \\
+\midrule
+1 & Key search on a block cipher with a 128-bit key & AES-128 \\
+2 & Collision search on a 256-bit hash function & SHA-256 \\
+3 & Key search on a block cipher with a 192-bit key & AES-192 \\
+4 & Collision search on a 384-bit hash function & SHA3-384 \\
+5 & Key search on a block cipher with a 256-bit key & AES-256 \\
+\bottomrule
+\end{tabularx}
+\caption{The post-quantum security categories, from Table 1 of NIST IR 8547.
+Each is defined by a reference primitive whose security is a floor for the
+metrics that matter. This is a deliberate change from the bit-length
+convention of SP 800-57: because the cost of a future quantum computer cannot
+be predicted accurately, the category is anchored to something that can be
+analysed.}
+\label{tab:categories}
+\end{table}
+
+\section{Why the clock matters more than the date}
+
+A chapter could reasonably stop here with a date and a list of algorithms.
+That would be a poor chapter, because the date is the least useful part.
+
+The useful part is the asymmetry. Consider a server that issues a fresh
+certificate every ninety days, as the public web has been moving towards. A
+capture of today's traffic is worthless to an attacker in twenty years unless
+the key that protected it is still in use --- and it will not be. But a
+capture of a \emph{signature} made today is a different matter entirely: a
+signature is valid forever unless it is revoked, and a signature made with an
+RSA key in 2026 remains verifiable in 2046, and its forgery becomes cheap
+eventually. An adversary who stores your signatures today and cracks the key
+later gets to rewrite history.
+
+This is the ``harvest now, decrypt later'' problem, and it is why the
+signature half of the migration has the later date of the two: you have more
+time to act on it, and the thing you must do about it --- re-sign what you
+signed, under a new key --- is impossible for data that already exists. The
+only defence is to make the long-lived signatures under a scheme whose
+forgery does not become cheap, which is a hash-based signature, which is
+Chapter~\ref{ch:slh}.
+
+The second asymmetry is about the root. A leaf certificate is issued by a
+certificate authority that can reissue it; the compromise of a leaf is a
+nuisance. The compromise of a \emph{root} is total and permanent, because
+every certificate under it was signed by a key that the adversary now holds.
+That is the reason the anchor in this design is signed with SLH-DSA and the
+leaves are not, and the reason Chapter~\ref{ch:root} treats the root as a
+different kind of object from everything else in the system.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/fig_migration.pdf}
+\caption{The two clocks. Key establishment has to be replaced by 2030,
+because a captured session key decrypts the traffic and the traffic is
+only as good as the moment of capture. Signatures have to be replaced by
+2031 for live use, and the long-lived ones --- a root, an audit seal ---
+have no deadline at all, because a signature whose forgery becomes cheap
+in thirty years rewrites thirty years of history.}
+\label{fig:migration}
+\end{figure}
+
+\section{What this means for a small organisation}
+
+NIST's schedule is written for federal agencies with acquisition cycles and
+budget lines. A clinic with three hundred thousand records has none of that,
+and the relevant question is different: \emph{how long do I have?}
+
+Three observations, in order of how much they help.
+
+\textbf{The migration is not one project; it is one substitution.} In this
+design, replacing a classical key establishment with a post-quantum one
+changes a configuration line and a registry entry. The protocols, the record
+formats, the monitor, the audit log and the operator procedures do not
+change. Systems that require a re-architecture for every new algorithm are
+systems that will not be migrated on time.
+
+\textbf{Data that must survive longer than the migration needs the
+conservative algorithm now.} The seal on an audit log, the signature on a
+root certificate, the signature on a long-term medical record: these are the
+cases where the lattice signature's conjectural basis is not good enough,
+because the cost of being wrong is paid decades later. These are also, not
+coincidentally, the smallest number of signatures in any realistic system,
+which is why the conservative choice is cheap.
+
+\textbf{You may already have missed part of the window, and that part is
+archival.} Data encrypted under RSA or ECDH in the last twenty years is
+already exposed to a future adversary who records it. No migration fixes
+that. What a migration fixes is the data you write from now on, and the
+second copy you keep because you thought you might need it.
+
+\begin{keytakeaways}
+\item Two mechanisms are exposed: key agreement and signatures. Symmetric
+encryption is not, and Grover leaves AES-256 with about $128$ bits.
+\item The estimates of when a cryptographically relevant quantum computer
+arrives have moved by orders of magnitude in five years, because the
+accounting improved, not because the machines did. Plan for the trend, not
+for a date.
+\item FIPS 203, 204 and 205 have been final since 13 August 2024. The slow
+part of the migration is libraries, formats and deployment.
+\item NIST IR 8547 states the schedule: key establishment by 2030,
+signatures by 2031, quantum-vulnerable public-key cryptography deprecated
+after 2030 and disallowed after 2035.
+\item Signatures are the harder half, because a captured signature can be
+forged later and history rewritten. Long-lived signatures need a scheme
+whose forgery does not become cheap.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``Quantum computers break encryption, so my database is
+compromised.''} Not the database. A quantum computer breaks key agreement and
+signatures; AES-256 survives with roughly $128$ bits. A disk encrypted with
+AES-256 under a key you store properly is not what this is about.
+\item \textbf{``The year is known, so we can schedule for it.''} The
+resource estimates have moved by orders of magnitude since 2021, and the
+dominant uncertainty is the error-correcting overhead rather than the
+processors. Anyone quoting you a confident year is quoting a model.
+\item \textbf{``Only the government has to migrate.''} The schedule in
+IR~8547 binds NIST standards, and NIST standards are what procurement
+contracts and compliance frameworks reference. The transition reaches
+private deployments through the supply chain, not through a law.
+\item \textbf{``Migration is over when the algorithms change.''} The
+transition includes the signatures you made years ago and will make for
+decades, and the software that has to verify them. That is why the root and
+the audit seal use a different scheme from everything else.
+\end{commonmyths}

@@ -1,0 +1,217 @@
+% =====================================================================
+%  Chapter 5 — The Classical Half
+% =====================================================================
+\chapter{The Classical Half}
+\label{ch:classical}
+
+\section{Why the classical half stays}
+
+A post-quantum system that uses only post-quantum algorithms would be
+simpler. RootSmith uses both, and the reason is not sentiment.
+
+First, a hybrid does not weaken a post-quantum scheme; it can only add. If
+the classical half is secure against classical attackers --- which it is, and
+has been for thirty years --- then the hybrid is at least as hard to break as
+the post-quantum half alone. The classical half is a floor, not a ceiling.
+
+Second, a hybrid is the only construction that survives the transition
+gracefully. In 2026 the deployed post-quantum support is uneven: some
+libraries have it, some do not; some hardware modules can do ML-DSA, most
+cannot; some counterparties have upgraded and some have not. A system that
+can agree a shared secret with a classical peer and with a post-quantum peer
+--- and that derives its traffic keys from both --- keeps working through the
+messy period instead of partitioning the network.
+
+Third, and least appreciated: the classical half is what makes the
+\emph{audit} possible. A composite signature --- one that must satisfy both
+a post-quantum and a classical verifier --- can be checked by a classical
+tool during the transition, so the question ``is this signature valid?'' has
+an answer that does not depend on the auditor having upgraded.
+
+None of this makes the classical half sufficient. It makes it a component.
+
+\section{X25519: the exchange that will not break}
+
+X25519, specified in RFC~7748, is a Diffie--Hellman exchange on the
+Montgomery curve $25519$, which is $y^2 = x^3 + 486662x^2 + x$ over the
+prime field of order $2^{255} - 19$.
+
+The exchange itself is the familiar one. Alice picks a private scalar $a$ and
+publishes $A = aG$; Bob picks $b$ and publishes $B = bG$; both compute the
+shared point $abG$, of which they take the $x$-coordinate. The hardness is
+the discrete logarithm problem on the curve: recovering $a$ from $A$ is
+assumed infeasible.
+
+Two implementation details distinguish X25519 from the general curve
+description, and both are the kind of thing that is easy to get wrong.
+
+\textbf{The ladder.} RFC~7748 defines the exchange in terms of the
+Montgomery ladder, a constant-time algorithm using differential addition and
+doubling, rather than the general addition law of the curve. The ladder
+needs only the $x$-coordinates, which is why it is fast, and it has a fixed
+sequence of operations independent of the scalar, which is why it does not
+leak through timing. The constant $a24 = 121665$ used in the doubling step
+is $(486662 - 2)/4$, the standard Montgomery ladder constant for this curve.
+
+\textbf{The clamping.} The private scalar is clamped: three low bits are
+cleared, the top bit is cleared, and the second-highest bit is set. This
+removes the small-subgroup and low-order-point pathologies that make some
+naive implementations of Montgomery-curve Diffie--Hellman vulnerable, and it
+removes the need for the peer to validate the public key at all. X25519's
+design deliberately pushes the validation burden onto the protocol rather
+than onto each key.
+
+\section{The all-zero shared secret, and why the check is yours}
+
+Here is the exception, and it is the one place where RFC~7748's otherwise
+effortless design pushes work back onto the implementer.
+
+The curve $25519$ has cofactor $8$, which means it has small-order points:
+points of order 1, 2, 4 or 8. If a peer sends such a point as its public
+key, the Diffie--Hellman computation produces the all-zero shared secret ---
+and the peer knows it, because the peer chose a small-order point. The
+attacker has forced the classical half of the agreement to a value they
+know, and every victim computes the same value.
+
+RFC~7748 §6.1 says this in one sentence:
+
+\begin{quote}
+``Both MAY check, without leaking extra information about the value of $K$,
+whether $K$ is the all-zero value and abort if so.''
+\end{quote}
+
+Two things are worth noticing. The check is described as \emph{may}, because
+the sentence that precedes it explains the alternative: ``Alice and Bob can
+then use a key-derivation function that includes $K$, $K_A$ and $K_B$ to
+derive a symmetric key'' --- if the key derivation mixes in both public
+keys, a low-order-point attack on one side does not produce a usable key,
+because the attacker does not control the other side's public key.
+
+And the check is described as something that can be done \emph{without
+leaking extra information about the value of $K$}. RFC~7748 suggests the
+technique: OR all the bytes of the shared secret together and check whether
+the result is zero, which avoids the branch that a naive comparison would
+introduce.
+
+\begin{seamnote}{What this means for an implementer}
+If you implement X25519, the check is not optional in practice. The
+alternative --- mixing both public keys into the key derivation --- is a
+design decision that has to be made deliberately and correctly, and the
+check is cheap. RFC~10024, which standardises the hybrid key exchange in
+TLS~1.3, requires it: both parties ``MUST calculate the ECDHE part of the
+shared secret ... including the all-zero shared secret check for X25519, and
+abort the connection with an \code{illegal\_parameter} alert if it fails''.
+In RootSmith the check raises a protocol error and the handshake is torn
+down.
+\end{seamnote}
+
+The reasoning is not subtle once stated. A shared secret that every victim
+computes identically is not a secret. The classical half of a hybrid
+agreement exists to provide secrecy against an adversary who can mount a
+classical attack; an attack that forces the classical half to a known value
+does not need to break anything.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{../figures/fig_hybrid.pdf}
+\caption{The hybrid agreement. Two independent secrets are produced, one by
+a post-quantum key encapsulation and one by an elliptic-curve exchange, and
+they are concatenated and expanded. An adversary must defeat both to learn
+the session key; an adversary who defeats one has learned nothing.}
+\label{fig:hybrid}
+\end{figure}
+
+\section{Ed25519: the signature that will not break}
+
+Ed25519, specified in RFC~8032, is the classical half of every composite
+signature in this design. It is a Schnorr-style signature on the Edwards
+curve \code{edwards25519}, with SHA-512 doing all the hashing.
+
+The shape of it: the private key is a 32-octet seed. Its SHA-512 hash is
+split into a secret scalar --- which is clamped, as in X25519 --- and a
+prefix. To sign, the signer computes $r = \text{SHA-512}(\text{prefix} \|
+M) \bmod L$, publishes $R = rB$, computes the challenge
+$k = \text{SHA-512}(R \| A \| M) \bmod L$, and returns $S = (r + ka) \bmod
+L$. The signature is $R$ concatenated with $S$: 64 bytes. Verification
+recomputes $k$ from $R$, $A$ and $M$ and checks $S B = R + kA$.
+
+Two properties matter for the design. The signature is \emph{deterministic}:
+signing the same message with the same key produces the same bytes, which
+matters for a certificate, where the signed document is the same object
+every time. And the scheme is \emph{non- malleable in the usual sense}: the
+challenge binds the public key and the message, so a signature cannot be
+re-pointed at a different key.
+
+Ed25519 is not quantum-safe. A quantum computer with Shor's algorithm solves
+the discrete logarithm problem on the curve, and Ed25519 signatures become
+forgeable. That is precisely why it is never the only half.
+
+\section{What happens to the classical half after the quantum computer}
+
+Let us be concrete about the sequence of events, because the sequence is
+what the design has to survive.
+
+\textbf{Now.} Both halves work. The classical half is the one that a
+non-post-quantum peer can verify; the post-quantum half is the one that will
+survive.
+
+\textbf{After a CRQC exists, before anything is migrated.} A classical
+signature can be forged. Anything still verified with a classical signature
+is no longer trustworthy: the attacker can produce a signature over a root
+certificate, over a leaf, over an intent, over an audit seal. Everything
+that was signed with the classical half has to be treated as unsigned. This
+is why the root in this design is signed with SLH-DSA and not with a
+composite, and why the audit seal is too.
+
+\textbf{After the migration.} The composite signatures issued during the
+transition are still verifiable by a classical verifier --- and a classical
+verifier verifying an Ed25519 signature after a CRQC exists is verifying
+nothing. The composite is a transition device, not a permanent one. Its
+purpose is to keep the system usable by software that has not yet learned
+post-quantum verification, during the window in which that software is
+trustworthy.
+
+The honest summary: the classical half is a compatibility bridge and a floor.
+It is not a plan. Every design decision in this book that involves a
+classical signature is a decision about the transition period, and every
+decision about the long term uses a hash-based signature or a lattice
+signature whose lifetime you control.
+
+\begin{keytakeaways}
+\item A hybrid can only be stronger than its post-quantum half, never
+weaker, and it keeps working with peers that have not upgraded.
+\item X25519 is a Montgomery-ladder exchange on a curve with cofactor 8, and
+the small-order-point attack it makes possible is stopped by a check that
+the protocol must perform.
+\item The check is on the shared secret, not on the peer's key: OR the bytes
+together and test for zero, which is constant-time and leaks nothing about
+the secret's value.
+\item Ed25519 is deterministic, 64 bytes, and broken by Shor's algorithm. It
+is the second half of a composite, never the only half.
+\item The composite is a transition device. After a CRQC exists, a classical
+verifier is verifying nothing, and the artefacts that must remain verifiable
+are signed with SLH-DSA instead.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``The all-zero check is the library's job, not mine.''} The
+library may perform it, but the protocol must require it and must treat its
+absence as a failure. RFC~10024 makes it a MUST, and the reason it is called
+out is that implementations differ.
+\item \textbf{``X25519 is broken by quantum computing, so drop it.''} It is
+broken \emph{by Shor's algorithm}, which requires a large fault-tolerant
+machine. Meanwhile it is free, fast, and it keeps working with peers that
+have no post-quantum support. Dropping it makes the migration harder, not
+easier.
+\item \textbf{``A composite signature is stronger than ML-DSA.''} It is at
+least as strong, under a policy of ``all''. Under a policy of ``any'' it is
+as strong as the classical half, which after a CRQC exists is nothing.
+\item \textbf{``Ed25519 is deterministic, so it leaks whether two messages
+are the same.''} A deterministic signature does reveal that the same key
+signed the same message twice. That is a property you want in a certificate,
+where the signed document is a fixed object, and it is harmless in an intent,
+whose message contains a fresh channel transcript digest and a fresh request
+digest and is therefore different every time. It would matter in a protocol
+that required a fresh signature per session for unlinkability, and this one
+does not.
+\end{commonmyths}

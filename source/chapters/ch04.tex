@@ -1,0 +1,271 @@
+% =====================================================================
+%  Chapter 4 — The Claim That Is Not a Bit Count
+% =====================================================================
+\chapter{The Claim That Is Not a Bit Count}
+\label{ch:slh}
+
+\section{The problem with a good conjecture}
+
+The previous chapter ended with a caveat that is easy to skip and expensive
+to ignore. ML-KEM and ML-DSA are secure because a deep reduction connects
+breaking them to breaking a worst-case lattice problem, and because that
+lattice problem is \emph{believed} to be hard.
+
+Believed. Not proved.
+
+This is not a criticism peculiar to lattices. RSA's security rests on the
+belief that factoring is hard; elliptic-curve cryptography rests on the
+belief that the discrete logarithm problem is hard. The difference between
+those beliefs and a hash function's collision resistance is that the latter
+has a long, clean history of analysis and no known structural attack, while
+the former have shorter histories and a persistent trickle of small advances.
+For a certificate that will be verified for five years, none of this
+matters much. For a root certificate that must remain verifiable for
+decades --- or for an audit seal that must remain verifiable after the
+migration that makes lattice signatures unsafe --- it matters a great deal.
+
+There is a second problem, and it is specific to hash-based signatures rather
+to lattices. A hash-based signature scheme has a security cost that grows
+with the number of signatures a key may produce. You cannot sign infinitely
+often with one key, because each signature eventually reveals enough about
+the state to forge. This is the reason the field has both \emph{stateful}
+schemes, which track which one-time keys have been used and refuse to reuse
+them, and \emph{stateless} schemes, which do not have to.
+
+SLH-DSA is stateless. Its price is size: the signatures are large, and they
+grow with the security category.
+
+\section{What SLH-DSA is made of}
+
+SLH-DSA is built from three pieces, and it is worth naming all three because
+the naming is what makes the structure legible.
+
+\textbf{WOTS+}, a one-time signature scheme. It signs a $256$-bit message
+with $35$ one-time keys derived from a single secret seed, by computing a
+chain of $35$ hash functions and signing the $256$ message digest with the
+last link. Its virtue is that its security is exactly the security of the
+hash function: an adversary who can forge a WOTS+ signature can invert a
+hash. Its vice is that the key can be used once, and reusing it breaks it
+completely --- two signatures from the same WOTS key reveal the secret.
+
+\textbf{A hypertree}, which is how SLH-DSA handles the fact that a key must
+sign more than once. The secret is organised as a tree. Each node of the
+tree is a WOTS key pair, and each internal node authenticates its two
+children with an XMSS signature, which is itself a hash-based one-time
+signature applied to a Merkle authentication path. A signature over a
+message is produced by signing it with the WOTS key at a leaf, and including
+the authentication path that proves the leaf is genuine, together with the
+signatures on the path up to the root.
+
+\textbf{FORS}, a forest of random subsets, which handles the requirement
+that a signature be tied to \emph{this} message rather than to any message.
+A FORS key signs a message by revealing one leaf from each of $k$ trees,
+chosen by a hash of the message. Because the choice is derived from the
+message, a signature for one message is useless for another.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/fig_slh_tree.pdf}
+\caption{The SLH-DSA structure. A message digest selects a leaf in each of
+the FORS trees; each leaf is authenticated by a WOTS+ signature; and each
+WOTS+ public key is itself authenticated by the hypertree, whose
+authentication path is what the signature carries. Every element in the
+picture is a hash function, and the only assumption anywhere in it is that
+the hash is hard to invert.}
+\label{fig:slh_tree}
+\end{figure}
+
+\section{The claim, quoted}
+
+FIPS 205 §11 does something unusual, and it is the most important paragraph
+in the standard. Rather than describing its parameter sets in bits of
+security, it makes a resource claim:
+
+\begin{quote}
+``Instead, security strength is not described by a single number, such as
+`128 bits of security.' Instead, each parameter set is claimed to be at least
+as secure as a generic block cipher with a prescribed key size. More
+precisely, it is claimed that the computational resources needed to break
+SLH-DSA are greater than or equal to the computational resources needed to
+break the block cipher when these computational resources are estimated
+using any realistic model of computation.''
+\end{quote}
+
+And then the mapping: the parameter sets with $n = 16$ are claimed to be in
+security category 1, those with $n = 24$ in category 3, and those with
+$n = 32$ in category 5. Category 5, in NIST's own table, is a key search on
+a block cipher with a 256-bit key.
+
+This is the strongest security claim any cryptographic standard makes, and it
+is worth parsing carefully rather than paraphrasing.
+
+\begin{deeper}{Four things the claim does and does not say}
+\textbf{It is a claim, and the standard says so.} Three times in that
+paragraph the word appears: ``is \emph{claimed} to be at least as secure'',
+``it is \emph{claimed} that the computational resources needed to break
+SLH-DSA are \emph{greater than or equal to} ...'' and ``with $n = 32$ are
+\emph{claimed} to be in security category 5''. A standard that says
+``claimed'' is making a statement about what has been argued, not about what
+has been proved. The honest way to cite it is: FIPS 205 \emph{claims} that
+breaking SLH-DSA costs at least as much as breaking AES-256.
+
+\textbf{It is quantified against a model, not against reality.} The claim
+holds ``when these computational resources are estimated using any realistic
+model of computation''. If a future model says something different, the
+claim's meaning changes. This is why the standards track this as a claim
+rather than as a theorem.
+
+\textbf{It is about a generic block cipher.} Not about AES specifically ---
+about a generic keyed permutation. That is the most conservative possible
+reference point, and it is the point of the formulation.
+
+\textbf{It is about forgery, and there is an exception.} SLH-DSA's security
+category is defined under existential unforgeability under chosen message
+attack, when each key pair is used to sign at most $2^{64}$ messages. FIPS
+205 §11 also notes a property the scheme does \emph{not} have: message-bound
+signatures. Because the scheme is built on a hash function, the key owner
+can create two different messages with the same signature by finding a
+collision in the underlying hash. That is not a break --- the attacker is the
+legitimate key holder, and the scheme's security model does not consider
+that an attack --- but it does mean that a signature does not by itself
+bind a message uniquely, and an implementer who needs that property must
+check it separately.
+\end{deeper}
+
+\section{What it costs}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l c c c c@{}}
+\toprule
+\textbf{Parameter set} & \textbf{Category} & \textbf{Public key} &
+\textbf{Signature} & \textbf{Notes} \\
+\midrule
+SLH-DSA-SHA2-128s & 1 & 32 B & 7\,856 B & the set used for audit seals \\
+\addlinespace
+SLH-DSA-SHA2-128f & 1 & 32 B & 17\,088 B & faster, larger \\
+\addlinespace
+SLH-DSA-SHA2-192s & 3 & 48 B & 16\,224 B & \\
+\addlinespace
+SLH-DSA-SHA2-192f & 3 & 48 B & 35\,664 B & \\
+\addlinespace
+SLH-DSA-SHA2-256s & 5 & 64 B & 29\,792 B & \\
+\addlinespace
+SLH-DSA-SHA2-256f & 5 & 64 B & 49\,856 B & the largest \\
+\bottomrule
+\end{tabularx}
+\caption{Six of the twelve SLH-DSA parameter sets, from Table 2 of FIPS 205.
+The \emph{s} sets use a smaller tree and produce shorter signatures; the
+\emph{f} sets use a larger tree, sign faster, and produce longer signatures.
+The SHA2 and SHAKE variants differ only in the hash function: SHA2 uses
+SHA-256 and SHA-512, SHAKE uses the extendable-output functions.}
+\label{tab:sldsa}
+\end{table}
+
+The public key is tiny --- 32 bytes at category 1 --- and the signature is
+enormous. A category-5 signature is 49,856 bytes, which is nearly
+kilobyte-fifty of signature for a kilobyte-fifty of message at best.
+
+That is the cost, and it is not paid everywhere. It is paid for the small
+number of signatures that must remain verifiable beyond the migration
+horizon: a root certificate, and a seal over an audit log. Everything else ---
+leaf certificates, live sessions, every ordinary signature in the system ---
+uses ML-DSA, where the size is a few kilobytes and the security rests on a
+conjecture that has survived twenty years of study.
+
+\section{Where the two schemes go, and why}
+
+The design in this book draws a single line and never crosses it.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Use} & \textbf{Scheme} & \textbf{Reason} \\
+\midrule
+Leaf certificates & ML-DSA-65 + Ed25519 composite & Leafs are reissued; the
+conjecture's risk over the leaf's life is acceptable, and the composite
+keeps the certificate usable by classical-only verifiers \\
+\addlinespace
+Live channel signatures & ML-DSA-65 + Ed25519 composite & Same reasoning, plus
+the size cost of an SLH-DSA signature on every handshake would be absurd \\
+\addlinespace
+Root certificate & SLH-DSA & The root is issued once and must remain
+verifiable for as long as the trust domain exists. It is the one signature
+in the system whose lifetime is unbounded \\
+\addlinespace
+Audit log seal & SLH-DSA & A seal is a statement about history. If its
+forgery becomes cheap in thirty years, the history it covers becomes
+unprovable \\
+\bottomrule
+\end{tabularx}
+\caption{The split. The rule is simple: use the conjectural scheme where the
+signature's lifetime is bounded by a migration you control, and the
+provable one where it is not.}
+\label{tab:split}
+\end{table}
+
+The classical half of the composite deserves a note of its own, and it is
+covered in Chapter~\ref{ch:classical}. A composite signature under a policy
+of ``all'' is at least as strong as its strongest member: breaking it
+requires breaking both. That is what makes a certificate usable by software
+that has not yet learned ML-DSA, and it is why the design does not simply
+replace Ed25519 and call it a day.
+
+But a composite signature under a policy of ``any'' is only as strong as its
+weakest member, which after a cryptographically relevant quantum computer
+exists is the classical one. The RootSmith implementation refuses to
+construct an ``any'' suite that contains no quantum-resistant member, and
+Chapter~\ref{ch:root} explains why the operator must not choose ``any'' on a
+mixed suite either.
+
+\section{The one thing this does not buy}
+
+Using SLH-DSA for the root and the seal does not make the system
+``post-quantum forever''. It makes two specific artefacts verifiable for as
+long as hash functions hold.
+
+Everything else in the design is still doing ordinary work: the channel's
+forward secrecy depends on ML-KEM's security, which is conjectural; the
+monitor's integrity depends on the hash chain and on the signature over the
+intent, which is a composite with a classical half. The claim the design
+makes is therefore \emph{scoped}: the artefacts whose verification must
+outlive the migration use a scheme whose security does not depend on a
+lattice conjecture, and the artefacts whose lifetime you control use the
+faster scheme.
+
+\begin{keytakeaways}
+\item The lattice schemes rest on a reduction to a problem believed hard.
+That is a strong belief, and it is not the same as the one behind a hash
+function's collision resistance.
+\item SLH-DSA is built from hash functions only: WOTS+ for the message, a
+hypertree for repeated use, FORS for binding the signature to the message.
+Its security reduces to preimage resistance, which quantum search does not
+break.
+\item FIPS 205 §11 makes a resource claim, not a bit count, and it says
+``claimed'' three times. The honest citation preserves that word.
+\item The price is size: 7,856 bytes at category 1 and 49,856 at category 5,
+against a 32-byte public key.
+\item The split is by lifetime. Bounded lifetimes get the fast conjectural
+scheme; unbounded lifetimes get the hash-based one.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``SLH-DSA is unbreakable, so the system is unbreakable.''} The
+scheme is one component. The channel's forward secrecy rests on ML-KEM, the
+intent signature is a composite, and a file backend is not a hardware
+boundary. The scope of the claim is the artefact, not the system.
+\item \textbf{``A signature proves which message it is for.''} Not for
+SLH-DSA, and the standard says so: the scheme does not have the
+message-bound property, because a collision in the hash lets the key owner
+produce two messages with one signature.
+\item \textbf{``Stateless means unlimited.''} It means the scheme does not
+have to track state. FIPS 205 still bounds the number of signatures a key
+may produce at $2^{64}$, and the stateful schemes in SP 800-230 have
+tighter bounds of their own.
+\item \textbf{``Bigger signatures are always the safe choice.''} Every
+signature you issue is a liability if it is issued under the wrong scheme.
+The root and the seal are the two that earn the size.
+\end{commonmyths}
