@@ -1,0 +1,267 @@
+% =====================================================================
+%  Chapter 10 — The Keystore Is the Boundary
+% =====================================================================
+\chapter{The Keystore Is the Boundary}
+\label{ch:keystore}
+
+\section{One module reads private keys}
+
+The security of the whole system depends on one separation: the component
+that \emph{proposes} an action must not be able to \emph{sign} it.
+
+In this design that separation is a module boundary, and the module boundary
+is enforced by a test rather than by a convention. The keystore is the only
+module in the project that reads private key material. The model-facing
+module does not import it --- and a test walks the syntax tree of the
+model-facing module, resolves its imports, and fails if it can reach the
+keystore, the signature backends, or any identifier whose name suggests a
+signing operation.
+
+The reason to enforce this mechanically rather than by review is simple. A
+reviewer reading the model-facing module can tell you it does not sign
+anything today. A test tells you it cannot sign anything tomorrow, after the
+next three pull requests.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{../figures/fig_keystore.pdf}
+\caption{The custody seam. The agent proposes; the signer holds the key; the
+boundary is where the key actually lives. The third box is the one that
+changes when the deployment grows up.}
+\label{fig:keystore}
+\end{figure}
+
+\section{The file backend}
+
+The shipped backend is a directory. One file per (identity, algorithm) pair,
+each mode 0600, inside a directory of mode 0700. The metadata file carries
+no secret material: it records which algorithms each identity has and the
+public keys, in hex, so that a process can ask for a public key without
+reading a private one.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Operation} & \textbf{What it does} \\
+\midrule
+\code{put\_suite} & Store one or more secret keys under a single identity,
+with the matching public keys \\
+\code{put} & Store a single secret key \\
+\code{ids} & The identities in the keystore \\
+\code{suite\_for} & The algorithms recorded for one identity \\
+\code{public\_key}, \code{public\_keys} & The public half, without touching
+the secret \\
+\code{secret} & The secret bytes. Only the keystore calls this \\
+\code{sign}, \code{sign\_with} & Sign with the first algorithm in the
+suite, or with every algorithm in it \\
+\bottomrule
+\end{tabularx}
+\caption{The keystore's operations. The last two are the only path to a
+signature in the entire project, and both of them read the secret from
+disk at the moment of signing.}
+\label{tab:keystore}
+\end{table}
+
+Two details are worth a line each.
+
+\textbf{Key identifiers are validated.} A key identifier or algorithm name
+containing a path separator, or beginning with a dot, is refused. Without
+that check, an identifier like \code{../../etc/passwd} would be a path
+traversal in a directory that is about to hold private keys.
+
+\textbf{The private key is read at the moment of signing.} It is not
+cached in the keystore and it is not held by the caller afterwards. On a
+system where that matters, the file backend is the wrong backend --- which
+is the subject of the rest of this chapter.
+
+\section{What the file backend is not}
+
+The backend is honest about being a file backend, and the honesty matters
+more than the features it does not have.
+
+On a machine where the agent runs with the same privileges as everything
+else, an attacker who can read the agent's process memory can probably read
+these files too. The keystore is not a hardware boundary; it is a
+\emph{directory boundary}, and a directory is only as strong as the
+accounting around it.
+
+The operational rules that follow from that are not optional:
+
+\begin{itemize}
+\item Run the agent under a different account from the signer. If they
+share a uid, the keystore is not a boundary at all.
+\item Keep the root key offline. Not ``on a server'': offline. A root that
+lives on a machine with a network connection will eventually be used from
+one.
+\item Issue leaves deliberately, and rarely. Leaf issuance is the one
+operation that requires the root, and the fewer times it happens, the
+smaller the window in which the root is out of its safe.
+\item Do not give the agent's account read access to the keystore
+directory. If the account that runs the agent can read the keys, the
+separation between proposing and signing is a convention.
+\end{itemize}
+
+\begin{deeper}{Why the separation matters more than the cryptography}
+It is tempting to think of the keystore as the weakest link because it is
+the one part that is not protected by a standard. The opposite is true.
+
+Every other component in the system --- the channel, the monitor, the sealed
+envelope, the audit log --- assumes that the signing key is used only to sign
+things that the monitor has approved. If the agent can reach the key, that
+assumption fails, and it fails in the worst way: the attacker does not have
+to break the monitor, they simply sign their own intent and present it to a
+monitor that finds it perfectly valid.
+
+That is why the boundary is enforced by a test and why the operational rules
+above are written as rules and not as suggestions. The cryptography in this
+book is standard and well understood. The boundary is the part that is
+specific to this design, and it is the part that an operator can get wrong.
+\end{deeper}
+
+\section{The interface, and what it is for}
+
+The backend is not a class that the rest of the system knows intimately. It
+is an implementation of a small interface, and that is what makes the
+hardware move possible.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Method} & \textbf{Contract} \\
+\midrule
+\code{public\_key(key\_id)} & The public key of the first algorithm in the
+identity's suite \\
+\code{public\_keys(key\_id)} & Every public key for the identity, by
+algorithm \\
+\code{sign(key\_id, message)} & A signature under the first algorithm in the
+suite \\
+\code{sign\_with(key\_id, message)} & One signature per algorithm in the
+suite, by algorithm name \\
+\code{algorithms()} & Every algorithm in the keystore \\
+\bottomrule
+\end{tabularx}
+\caption{The \code{KeyCustody} interface. Five methods, and none of them
+returns a secret. A backend that holds keys in hardware implements the same
+five methods and the rest of the system is unchanged.}
+\label{tab:custody}
+\end{table}
+
+The design decision that makes this seam work is that \textbf{no method
+returns secret key material}. \code{sign} takes a message and returns a
+signature; it does not return the key. A backend that holds the key in an
+HSM cannot do otherwise, because the key does not leave the device --- and
+an interface that required the secret to be readable would make every
+hardware backend impossible.
+
+This is the whole of the abstraction: the callers never need the key, so
+the key can stay where it is.
+
+\section{Moving it behind a PKCS\#11 token}
+
+When the deployment grows up, the backend changes and nothing above it
+does. The target is a PKCS\#11 token or an HSM, and the standard that
+governs them is PKCS\#11 v3.1 from OASIS, with RFC~7512 specifying the URI
+scheme for naming objects in such a device.
+
+The mapping is mechanical, and it is worth writing out, because a reader who
+wants to implement it should not have to derive it.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{\code{KeyCustody}} & \textbf{PKCS\#11} & \textbf{Notes} \\
+\midrule
+\code{public\_keys} & \code{C\_GetAttributeValue} on the public key
+objects & The public key is normally stored as a separate object, or
+derivable from the certificate \\
+\code{sign} & \code{C\_SignInit} then \code{C\_Sign} & The mechanism
+identifies the algorithm; some tokens require a per-mechanism key \\
+\code{sign\_with} & the same, once per mechanism & A composite signature is
+two calls, not one \\
+\code{algorithms()} & the token's mechanism list & The token may not
+support every algorithm the interface names \\
+\bottomrule
+\end{tabularx}
+\caption{The mapping from the custody interface to PKCS\#11. A composite
+signature is two signing operations against the same key store, one per
+mechanism.}
+\label{tab:pkcs11}
+\end{table}
+
+Four things about this mapping are worth knowing before attempting it.
+
+\textbf{The private key is non-extractable and the mechanism is set.} A
+token that will hold an SLH-DSA key has to be told that the key is
+sensitive and not extractable; most devices default to extractable for
+backwards compatibility, which is exactly the wrong default here.
+
+\textbf{Signing is slower, and it is a remote call.} A network-attached HSM
+turns every signature into a round trip. For an intent-signing path that
+is fine. For anything in a hot loop, it is not, and the design should not
+put one there.
+
+\textbf{Not every token supports the algorithms.} A device that predates
+the post-quantum standards will have no mechanism for ML-DSA, let alone
+SLH-DSA. The interface's \code{algorithms()} method exists so that the
+deployment can find out, and so that the failure is a configuration error
+found at start-up rather than a signing error found in production.
+
+\textbf{The root does not belong in the token.} The root is used a handful
+of times a year. The right home for it is an offline machine, and the right
+process is to bring the leaf to be signed rather than bringing the root out
+of its safe.
+
+\begin{seamnote}{What the hardware boundary buys, exactly}
+Not as much as people hope, and exactly as much as the design needs.
+
+It does not defend against a compromised host. If the attacker can run code
+as the agent, they can ask the token to sign --- the token will do it, if
+the calling process is authorised to use that key. The token's protection
+is that the key is not \emph{readable}, not that it cannot be \emph{used}.
+
+What it does buy is the thing the file backend cannot: the agent's process
+never holds key material, so a memory dump of the agent yields nothing, and
+the key's use can be logged and counted by the device rather than by the
+application.
+
+For a threat model whose adversary is an injected instruction rather than a
+rooted host, that is enough. For one whose adversary is a rooted host, no
+amount of hardware helps, and Chapter~\ref{ch:limits} says so.
+\end{seamnote}
+
+\begin{keytakeaways}
+\item The keystore is the only module that reads private keys, and the
+model-facing module's inability to reach it is enforced by a syntax-tree
+test rather than by review.
+\item The shipped backend is a directory: 0600 files in a 0700 directory,
+with key identifiers validated so that a name cannot escape the directory.
+\item No method of the custody interface returns secret material. That is
+what allows the key to stay inside an HSM.
+\item Moving to a PKCS\#11 token is a mechanical mapping, and it changes
+nothing above the seam.
+\item Hardware custody defends the key, not the host. A compromised process
+can still ask the device to sign.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``An HSM protects the system from a compromised host.''} It
+protects the key from being \emph{read}. A process authorised to use the
+key can still ask it to sign anything.
+\item \textbf{``The file keystore is fine because the directory is 0700.''}
+A directory mode protects against other accounts. It does nothing against a
+process running as the owner, which is where the agent usually runs.
+\item \textbf{``We can put the root in the HSM so it is safe.''} The root is
+used rarely and is most at risk when it is in a machine. A device that is
+networked and powered on all year is a worse home for it than an offline
+machine that is opened twice a year.
+\item \textbf{``The keystore is the weakest link.''} It is the part that is
+specific to this design and the part that an operator can get wrong, but the
+failure it guards against --- the agent signing its own intent --- is the
+failure that turns every other protection into decoration.
+\end{commonmyths}

@@ -1,0 +1,252 @@
+% =====================================================================
+%  Chapter 9 — The Monitor Disposes
+% =====================================================================
+\chapter{The Monitor Disposes}
+\label{ch:monitor}
+
+\section{What makes a reference monitor one}
+
+A reference monitor is a component that mediates every access of a subject to
+an object, and it has three properties that are not negotiable. It is
+\emph{complete}: there is no path from the subject to the object that does
+not pass through it. It is \emph{mediated}: the subject cannot be
+interpreted by the monitor as anything other than a request. And it is
+\emph{unbypassable}: the monitor cannot be turned off, reconfigured or
+circumvented by the subject.
+
+Those three words are the design. The subject here is an AI agent, and the
+object is a consequential action. The agent's proposal is a request; the
+monitor is the only thing that decides.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig_monitor.pdf}
+\caption{The monitor's decision. Each step is arithmetic over bytes that
+the model did not write: the request's own method and path determine the
+tool, the signed intent supplies the claim, the runtime supplies the
+observed context, and the policy supplies the permission.}
+\label{fig:monitor}
+\end{figure}
+
+\section{Least privilege as a set of grants}
+
+The policy is not a set of rules to be evaluated in prose. It is a set of
+grants, and each grant names a tool and constrains its parameters.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Element} & \textbf{Example} & \textbf{Meaning} \\
+\midrule
+\code{tool} & \code{http:GET} & The operation. The monitor derives this
+from the request's own method, and compares it with the intent's claim \\
+\code{resource} & \code{/patients/{id}/discharge} & The path or object the
+action touches. A path pattern, not a prefix match on a string \\
+\code{constraints} & \code{"method": "GET"}, \code{"max\_rows": 500} &
+Restrictions on the parameters. A constraint type that appears on one side
+of a comparison and not the other is treated as not comparable \\
+\code{context\_digests} & a list of digests & Context that the action is
+permitted to be taken under \\
+\code{untrusted\_digests} & a list of digests & Context that poisons
+anything derived from it \\
+\bottomrule
+\end{tabularx}
+\caption{The elements of a grant. Anything not granted is denied; there is
+no default-allow path and no implicit permission.}
+\label{tab:policy}
+\end{table}
+
+Two properties of this arrangement matter more than they look.
+
+\textbf{There is no default-allow path.} An action with no matching grant
+is refused. This is the difference between a policy that is checked and a
+policy that is consulted, and it is the reason the monitor can be tested
+against a list of things that should be refused rather than a list of things
+that should be allowed.
+
+\textbf{The comparison is conservative.} When a replacement policy is
+compared with the current one, a constraint type that is present on one side
+and absent on the other is treated as \emph{not comparable}, and the
+replacement is refused. This is deliberately annoying. A policy that is
+``almost certainly narrower'' is not narrower, and the failure mode of
+getting it wrong --- a policy that widens --- is the one the whole design
+exists to prevent.
+
+\section{Recomputation: the action comes from the request}
+
+The most important single line in the monitor is not a check; it is a
+derivation.
+
+The monitor takes the request's own method and path and turns them into a
+tool name. A \code{GET} becomes \code{http:GET}. It then compares that
+derived tool with the action the signed intent claimed, and compares the
+request's path with the intent's resource.
+
+\begin{seamnote}{Why this closes the hole}
+Consider a model that signs an intent for \code{http:GET /patients/42} and
+then sends \code{http:DELETE /patients/42}. The intent is validly signed ---
+by a signer that did exactly what it was asked --- and the request is
+tampered with in the one place that matters.
+
+The monitor catches this by arithmetic, not by persuasion. The action is
+computed from the request; the intent's claim is compared against it; they
+differ; the request is refused. The model cannot argue with the comparison
+because the model is not part of it.
+
+Note what is \emph{not} being claimed. The monitor does not detect the
+tampering, does not know the model was involved, and has no opinion about
+injection. It compares two things and refuses when they differ. That is the
+whole of the mechanism, and it is why it holds.
+\end{seamnote}
+
+This is the pattern the published literature converges on, and the
+measurements are unusually direct. Progent --- programmable privilege control
+for language-model agents --- represents a policy symbolically and uses a
+satisfiability solver to prove that the action space under the proposed
+policy is a subset of the action space under the current one. On the
+AgentDojo benchmark the attack success rate fell from 39.9 per cent to
+about 1.0 per cent, and to 0.00 per cent with hand-written policies against
+1.02 per cent with policies generated by a language model.
+
+That last pair of numbers is the one to remember, because it is the
+quantitative version of this book's thesis. The policy is the security. The
+model that writes the policy is a convenience, and it costs you about a
+percentage point.
+
+\section{The context check}
+
+There is a fourth check, and it is the one that distinguishes a signed
+assertion from an attributable one.
+
+The runtime computes the digests of the context segments it actually handed
+to the agent. The monitor compares them with the digests the intent claims.
+An agent that conceals what it read is caught, because the runtime knows
+what it read.
+
+The limitation is stated precisely in the threat model and is worth
+repeating: if the agent withholds a tainted segment from the runtime
+entirely, the runtime never observes it, and the monitor has nothing to
+compare. The mitigation for that is the sandbox and the approval workflow,
+not this project. What the check does establish is that an agent cannot
+\emph{under-report} what it was given --- and given that the runtime
+supplies the context and therefore knows what it supplied, that is the
+stronger of the two properties.
+
+\section{Taint}
+
+Some context is known to be hostile: a page fetched from an unknown domain, a
+document returned by a tool that aggregates untrusted input, a file in a
+directory the operator marked as external. The policy carries a set of
+digests of such context, and the monitor refuses any intent whose context
+digests intersect that set.
+
+This is the one part of the design that is a blocklist, and blocklists are
+weak by construction: they can only stop what has been seen. It is
+nonetheless necessary, because it stops the case that is easiest to
+demonstrate --- a single piece of obviously hostile context, read and
+acted on --- and it is checked against the \emph{runtime's} record of what
+was read, not against the model's account of it.
+
+The literature's verdict on taint-based defences is worth stating without
+disappointment: the UNBOUND layer --- binding what a model read to what it
+may do --- is the layer with proposals and no deployments. The CIRIS draft
+is explicit that a signed manifest remains the agent's own account until it
+is checked against independently captured bytes, and the work on context
+provenance manifests is an attempt to capture those bytes independently.
+That attempt is the open research problem, and this design takes the
+conservative position available today: record the digests, check them, and
+refuse what is known to be tainted.
+
+\section{Policy updates may only shrink}
+
+The monitor is not the only thing that can propose a policy change. An
+operator can, and so --- in some deployments --- can a tool.
+
+The rule is that a proposed policy is accepted only if every grant in it is
+at least as tight as some grant in the current policy, and only if it does
+not drop a known-untrusted context digest. A model that tries to widen its
+own permissions gets an exception, and the original policy stays in force.
+
+This is the shrink-only property, and it is what makes the policy an object
+rather than a suggestion. It also has a cost worth naming: a legitimate
+administrative change that genuinely widens the action space cannot be made
+through this interface. It has to be made by a human, out of band, with the
+same ceremony as changing the root. That is the correct behaviour and it
+will occasionally be inconvenient.
+
+\begin{deeper}{The effectuation argument, in its strongest form}
+The most precise statement of the architecture's guarantee comes from
+Das's work on execution finality, which frames it as an invariant: preventing
+computational information originating outside a valid authority channel from
+being transformed into permission to produce real or persistent effects.
+The mechanism is an act-bound, single-use, non-bearer execution handle,
+verified at a non-bypassable boundary where the act first acquires external
+effect.
+
+Two features of that framing matter for this design. First, the invariant
+does not universally require successful detection of every injected
+instruction --- it is about the effect, not the injection. Second, the
+boundary must be where the effect is acquired, not where the request is
+formed. A monitor that runs before the request is sent is one boundary; a
+monitor that runs where the effect happens is a stronger one, and this
+design places the monitor in the path of the request so that no effect can
+occur without it having been seen.
+
+The caveat is important and the proposal says it itself: the work is an
+individual submission, not a working-group document, and its own test cases
+are marked as proposed and not executed. It is a specification, not a
+validated system, and it is cited here as an argument rather than as
+evidence.
+\end{deeper}
+
+\section{What the monitor cannot do}
+
+\begin{itemize}
+\item It cannot tell you that the model was injected. It can tell you that
+an action was not authorised.
+\item It cannot protect the context the runtime hands over. A tainted
+segment that the runtime never sees is a tainted segment the monitor never
+knows about.
+\item It cannot make the action correct. A wrong action inside the grants
+is allowed, because the monitor answers a question about permission and not
+about quality.
+\item It cannot protect a host that is already compromised. If the process
+that runs the monitor is owned by the adversary, the monitor is advisory.
+\end{itemize}
+
+\begin{keytakeaways}
+\item A reference monitor is complete, mediated and unbypassable. In this
+design the model is the subject and a consequential action is the object.
+\item The policy is a set of grants, anything not granted is denied, and a
+proposed replacement must be provably no wider than the current one.
+\item The action is recomputed from the request's own method and path. The
+comparison is arithmetic over bytes the model did not write, which is why
+it cannot be argued with.
+\item The context check compares the model's claim against the runtime's
+record. It catches concealment, not omission --- if the runtime never saw
+the segment, there is nothing to compare.
+\item The monitor answers a question about permission. It says nothing about
+whether the action was wise, and it cannot protect a compromised host.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``The monitor detects prompt injection.''} It does not, and
+it cannot. It derives the action from the request and compares it with a
+signed claim. That catches a mismatch whether or not an injection occurred,
+and it catches an injection that produced no mismatch.
+\item \textbf{``A model-generated policy is as good as a hand-written
+one.''} The measurements are close to a percentage point apart --- 1.02 per
+cent against 0.00 per cent attack success on the reference benchmark. Close
+is not the same as equal, and the hand-written policy costs nothing to
+audit.
+\item \textbf{``Taint tracking catches injections.''} It catches the
+contexts it has been told about. The general problem --- binding what was
+read to what may be done --- is the one layer of the agent architecture
+that has proposals and no deployments.
+\item \textbf{``The monitor can be relaxed later when the model gets
+better.''} The monitor's correctness does not depend on the model. It is
+also the component that would have to be relaxed for a model to act beyond
+its grants, which is the wrong direction to relax it in.
+\end{commonmyths}

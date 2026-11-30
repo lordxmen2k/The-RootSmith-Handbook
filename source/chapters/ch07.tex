@@ -1,0 +1,308 @@
+% =====================================================================
+%  Chapter 7 — The Root You Forge
+% =====================================================================
+\chapter{The Root You Forge}
+\label{ch:root}
+
+\section{What a root actually is}
+
+A root certificate is a public key and a statement about that key, signed by
+the key itself. That is all. The machinery around it --- the chain, the
+policy, the revocation, the audit --- is what makes the statement mean
+something.
+
+In the public web the statement means something because hundreds of
+organisations have agreed, through a process nobody fully controls, that the
+bytes in a particular file constitute the truth about the identity of a
+server. In a private trust domain it means something because \emph{you} say
+so, and you say so to yourself and to the software you control.
+
+The root in this design is therefore two things at once, and it is worth
+keeping them apart in your head.
+
+It is a \textbf{key}, which is the part that matters cryptographically: an
+SLH-DSA key pair, held offline, capable of signing the leaves that the rest
+of the system trusts. It is also a \textbf{decision}, which is the part that
+matters operationally: every leaf that exists, exists because this key
+signed it, and no mechanism in the design can make a leaf appear without
+that signature.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/fig_cert.pdf}
+\caption{The certificate document. It is canonical JSON, with one extra
+member: \code{signatures}, holding one signature per algorithm in the
+issuer's suite. The signed bytes are the canonical form of the document
+with \code{signatures} removed, so the signature covers every field except
+itself.}
+\label{fig:cert}
+\end{figure}
+
+\section{The document, field by field}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Field} & \textbf{Type} & \textbf{What it is for} \\
+\midrule
+\code{version} & string & Format marker, so that a future change is a change
+of version rather than a change of meaning \\
+\code{subject} & object & Who this certificate is about: a common name and
+whatever else the deployment needs \\
+\code{issuer} & object & Who signed it; for a leaf, the root; for the root,
+itself \\
+\code{public\_keys} & map & The \emph{subject's} own public keys, by
+algorithm. These are what other parties use to check signatures the subject
+makes \\
+\code{signatures} & map & The \emph{issuer's} signatures over the document
+with \code{signatures} removed \\
+\code{signer\_algorithms} & list & Which algorithms the issuer actually
+signed with, so that a verifier never has to guess \\
+\code{not\_before}, \code{not\_after} & timestamps & The validity window \\
+\bottomrule
+\end{tabularx}
+\caption{The certificate format. Every field is canonicalised before it is
+signed, and the canonical form is the RFC~8785 subset described in
+Chapter~\ref{ch:intent}.}
+\label{tab:cert}
+\end{table}
+
+Two features of this list are worth defending.
+
+\textbf{The issuer's signature is over the document with \code{signatures}
+removed.} Not over the document including the signature --- which would be
+circular --- and not over some separate structure that would have to be
+agreed separately. One rule, and it is the same rule X.509 uses.
+
+\textbf{\code{signer\_algorithms} is recorded explicitly.} A composite
+certificate carries two signatures, and the verifier has to know whether to
+require both, either, or one of them. Leaving that to a policy that lives
+somewhere else is how deployments end up disagreeing about what a
+certificate means. Here the document says what it was signed with, and the
+policy says what the deployment requires; both are visible, and they can be
+compared.
+
+\section{The trap in the verifier}
+
+Here is the single most common way to write a certificate verifier wrong,
+and it is worth spelling out because the mistake produces two very different
+symptoms depending on which way it goes.
+
+A certificate holds two sets of keys. \code{public\_keys} are the
+\emph{subject's} keys: the keys other parties use to check signatures that
+the subject makes. \code{signatures} were made by the \emph{issuer}. A
+verifier that checks the issuer's signatures using the subject's keys is
+wrong, and it is wrong in one of two directions.
+
+If the subject's keys happen to be the issuer's keys --- which is the case
+for a self-signed root --- the verifier passes everything, and the root
+verifies itself. That is the correct answer for the root and the wrong
+answer for every leaf, and the verifier that gets it right by accident will
+fail the moment it meets a leaf.
+
+If the keys differ, the verifier fails on every certificate, including the
+root, and the operator concludes that the implementation is broken.
+
+The correct rule is: to check the issuer's signatures, use the issuer's
+public key --- which is the subject key of the issuing certificate, obtained
+by walking up the chain. To check a signature made \emph{by} this
+certificate's subject, use this certificate's \code{public\_keys}. Both
+operations are needed, on the same document, at different times.
+
+\begin{deeper}{Why the field names are different}
+The confusion is a consequence of X.509's \code{SubjectPublicKeyInfo}
+carrying only the subject's key, with the issuer's signature hanging off
+the TBSCertificate structure and the issuer identified by name rather than
+by key. A verifier that wants the issuer's key has to go and find it.
+
+The format in this book separates the two explicitly and names them
+differently, because the cost of the naming convention is a few hundred
+bytes and the cost of the confusion is a verifier that accepts forged
+certificates.
+\end{deeper}
+
+\section{Why not X.509}
+
+X.509 is a good format and it is not the obstacle here. The obstacle is
+scope.
+
+The honest state of the standards is that X.509 can now carry the algorithms
+this design uses. RFC~9881, published in October 2025, defines the
+algorithm identifiers for ML-DSA in Internet X.509, and RFC~10073, published
+in November 2026, defines composite ML-DSA for X.509. So the format
+question, which was a real obstacle in 2024, has been answered.
+
+What has not been answered is the tooling question. The deployed X.509
+libraries --- the ones in your language's standard library, the ones behind
+your web server, the ones in your hardware module's management software ---
+have not all learned to sign with ML-DSA, and where they have, the composite
+form that this design depends on is newer still.
+
+But that is not the real reason for a bespoke format, and it would be a
+weak argument to put in a book. The real reason is that this design needs
+exactly one trust domain.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+\textbf{Property} & \textbf{X.509} & \textbf{This design} \\
+\midrule
+Certificate types & Many: end-entity, CA, self-signed, attribute,
+name-constrained, policy-constrained, TLS-server & One: an identity in one
+trust domain \\
+\addlinespace
+Name chaining & Supported, and heavily used & Not supported. One root issues
+the leaves; a leaf does not issue \\
+\addlinespace
+Extensions & A general extension mechanism, with a registry and its own
+rules & None. Every field is one the verifier reads \\
+\addlinespace
+Algorithm agility & Carried in the signature algorithm identifiers, with a
+profile mechanism on top & Carried in \code{signer\_algorithms}, with the
+policy stated in the deployment \\
+\addlinespace
+Size & A few kilobytes for a typical certificate & Similar, because the
+signatures dominate \\
+\bottomrule
+\end{tabularx}
+\caption{Where the formats differ. The size is comparable, because in both
+cases the signatures are the bulk of the document. What differs is the
+number of concepts the verifier has to understand.}
+\label{tab:certcompare}
+\end{table}
+
+The general-purpose PKI is a remarkable piece of engineering, and it is
+also a machine for carrying a great many cases that this deployment does not
+have. A format that cannot express the general case cannot express a
+narrow one particularly well either, because the narrow case ends up
+carrying the general case's machinery.
+
+The design here is not that X.509 is bad. It is that a trust domain with one
+root, one issuer, no name chaining and no extensions is a different object
+from the WebPKI, and it deserves a different document.
+
+\section{Composite signatures, and the \code{any} trap}
+
+A composite certificate is signed with more than one algorithm. The
+signature set is verified under a policy, and the policy is what determines
+the security.
+
+Under a policy of \code{all}, every signature in the set must verify. The
+certificate is then at least as strong as its strongest member --- an
+adversary must break \emph{every} algorithm to forge it. This is the policy
+this design uses for its leaf certificates: ML-DSA-65 and Ed25519 together,
+because the lattice signature is the one that survives and the classical one
+is the one that keeps the certificate verifiable by software that has not yet
+been updated.
+
+Under a policy of \code{any}, one valid signature is enough. The certificate
+is then exactly as strong as its \emph{weakest} member, because the
+adversary only has to break that one.
+
+\begin{seamnote}{The rule, and the reason it is a rule}
+On a mixed suite, \code{any} is the weakest policy available, and it is the
+one an operator is most likely to choose by accident --- because \code{any}
+sounds like the permissive, compatible option, and because a certificate
+that verifies under \code{any} verifies under more implementations.
+
+After a cryptographically relevant quantum computer exists, the classical
+member of a mixed suite is the weakest member, and \code{any} reduces the
+certificate to the classical half. Use \code{all}. The implementation
+refuses to \emph{construct} an \code{any} suite that has no quantum-resistant
+member at all; it cannot stop an operator from choosing \code{any} on a
+mixed suite, which is why the policy is stated here, in the book, in the
+threat model, and in the README.
+\end{seamnote}
+
+\section{Issue, verify, expire}
+
+A certificate has a life, and the lifecycle is where a lot of real systems
+go wrong.
+
+\textbf{Issue.} A leaf is signed by the root. In this design the root lives
+in a keystore that the model-facing code cannot reach, and issuing a leaf is
+an operation the operator performs deliberately.
+
+\textbf{Verify.} A peer presents its certificate; the verifier checks it
+against the pinned root, checks the validity window against the current
+time, and checks that the suite meets the deployment's policy. A certificate
+that is expired is refused. This is not a formality: a certificate that
+cannot be expired is a certificate that has to be rotated by hand, and a
+certificate that has to be rotated by hand does not get rotated.
+
+\textbf{Expire.} The validity window is the mechanism that makes rotation
+routine. A short window on the leaf means that the blast radius of a
+compromised leaf is bounded by time as well as by the revocation process.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.93\textwidth]{../figures/fig_layers.pdf}
+\caption{The five layers, and where the trust domain sits. Everything above
+the bottom layer is replaceable without changing it; the bottom layer is
+the one thing that cannot be replaced casually, which is why it gets the
+hash-based signature.}
+\label{fig:layers}
+\end{figure}
+
+\section{Revocation, which the format does not solve}
+
+Here is the honest admission, and it belongs in the chapter on the root
+rather than in an appendix.
+
+X.509 has a revocation infrastructure: certificate revocation lists,
+OCSP responders, CRL distribution points, and the Certificate Transparency
+logs that make a revoked certificate discoverable. This design has none of
+them, and adding them would mean adding a service --- which is exactly the
+dependency the design exists to remove.
+
+What the design has instead is expiry, which is weaker and in some ways
+better. A leaf with a seven-day validity window needs no revocation
+mechanism for the common case, because a stolen leaf is worthless within a
+week. The cost is that a leaf compromised on day one is a week of exposure,
+and that a root compromise is forever.
+
+This is the point at which the design's own logic has to be applied to
+itself. The root is the one artefact whose lifetime is unbounded, and it is
+the one artefact for which there is no revocation story. The answer is not a
+revocation mechanism; it is the root's signature algorithm. A root signed
+with SLH-DSA does not become forgeable when the lattice conjecture is
+broken, because the lattice conjecture is not what its signature rests on.
+
+\begin{keytakeaways}
+\item A root is a key and a decision. The decision is that every leaf in
+the system exists because this key signed it.
+\item The certificate carries two sets of keys --- the subject's and the
+issuer's --- and the verifier that confuses them is either broken or
+useless. The field names say which is which.
+\item X.509 can now carry ML-DSA and composite ML-DSA, in RFC~9881 and
+RFC~10073. The reason for a bespoke format is scope, not the format's age.
+\item A composite verified under \code{all} is as strong as its strongest
+member. Under \code{any} it is as strong as its weakest, which after a
+quantum computer is the classical half.
+\item There is no revocation infrastructure, and adding one would mean
+adding the service the design exists to remove. Expiry and a hash-based
+root signature are what stand in its place.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``X.509 cannot carry post-quantum signatures, so you need a
+bespoke format.''} It can, and the RFCs say so: RFC~9881 for ML-DSA,
+RFC~10073 for the composite. The bespoke format is about having one trust
+domain rather than about the algorithms.
+\item \textbf{``A root that verifies itself is a trusted root.''} A
+self-signed root verifies itself by construction; that is what every root
+does. What makes it trusted is that somebody chose to pin it, and that the
+pin is recorded somewhere the operator controls.
+\item \textbf{``Expiry is enough, so we do not need revocation.''} Expiry
+bounds exposure in time. It does nothing about a key that is compromised on
+the day it was issued, and it does nothing at all about the root, whose
+lifetime is unbounded.
+\item \textbf{``A composite signature is stronger than either half.''}
+Only under \code{all}. Under \code{any}, the adversary only has to break the
+weakest member, and the weakest member of a mixed suite is the classical
+one.
+\end{commonmyths}
