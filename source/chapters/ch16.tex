@@ -1,0 +1,224 @@
+% =====================================================================
+%  Chapter 16 — Extending It, and the Limits You Still Owe
+% =====================================================================
+\chapter{Extending It, and the Limits You Still Owe}
+\label{ch:limits}
+
+\section{Extending the algorithm registry}
+
+The registry in \code{pqc.py} is the place where the system's cryptographic
+policy lives, and it is deliberately small: a name, a kind, the standard it
+comes from, whether it is quantum-resistant, the backend that provides it,
+and the module to import.
+
+Adding an algorithm means adding a row and implementing the primitive
+against the backend. Two rules are enforced rather than documented.
+
+A post-quantum\idx{Post-quantum cryptography} algorithm cannot be added without a backend that can supply
+it, and if the backend is missing the call raises. A classical algorithm
+cannot be used as a key encapsulation\idx{Key encapsulation mechanism} mechanism through the KEM interface,
+because the interface checks the registry and refuses. There is no
+environment variable that relaxes either rule.
+
+The composite suite is assembled from the registry, so adding a signature
+algorithm makes it available to every certificate, every intent and every
+seal without touching those code paths. That is the point of the
+abstraction: the trust domain\idx{Trust domain}, the intent record\idx{Intent record} and the audit log are
+written against the registry, not against a list of algorithms.
+
+\section{Extending the custody backend}
+
+Chapter~\ref{ch:keystore} gave the mapping to PKCS\#11. Implementing it is
+a matter of writing a class with the five methods of the interface, and
+there is a useful test to write first: the interface returns no secret
+material, so a backend that implements it correctly cannot leak the key by
+construction.
+
+Two things to decide before you write it.
+
+\textbf{Which keys move.} The leaf keys are the ones used constantly and
+they are the ones that benefit from hardware custody. The root key should
+not move --- it should stay offline, and it should be used by bringing
+leaves to it.
+
+\textbf{What happens when the token is absent.} The answer has to be a
+failure, and it has to be a loud one. A deployment that falls back to a
+file backend when the HSM\idx{Hardware security module} is unreachable has quietly removed the boundary,
+and it will do so at the worst possible moment.
+
+\section{Extending the monitor}
+
+The policy format is a small JSON document, and the rules the monitor
+applies are: the derived action must match the intent's claim; the request's
+path must be inside a grant\idx{Grant, policy}; the context digests must match what the
+runtime observed; the intent's digests must not intersect the untrusted\idx{Untrusted context}
+set; and a policy replacement must be no wider\idx{Shrink-only rule} than the current one.
+
+Adding a rule means adding a check to the monitor and a test that shows it
+refusing something. The discipline to keep is the one the design already
+has: every check is arithmetic over bytes the model did not write. A rule
+that asks the model what it thinks is not a rule of this kind, and it will
+be a rule of the wrong kind.
+
+The other thing worth extending is the untrusted-context set. It is a
+blocklist, and blocklists are weak. The research direction that would
+improve it is context provenance: capturing, independently of the agent,
+which bytes were handed over, so that the comparison in
+Chapter~\ref{ch:intent} is against an independent record rather than
+against the agent's account. The context-manifest work and the key
+transparency work are the published attempts at that, and neither is
+deployed.
+
+\section{Publishing the anchor}
+
+This is the extension with the most leverage and the least code. The seal
+needs to exist somewhere the adversary cannot rewrite, and there are four
+ways to get it there, in increasing order of infrastructure: a copy on
+removable media in a safe; a copy sent to a person you trust; a copy
+published as a transparency log entry; and a transparency log of your own.
+
+Certificate Transparency\idx{Certificate Transparency} is the existing answer for the third and fourth.
+The technology is RFC~6962 and RFC~9162, it is append-only and publicly
+auditable, and it has independent monitors. Nothing about it requires a
+consensus network, which is the argument Chapter~\ref{ch:permissions} makes
+against the blockchain-based proposals.
+
+\section{The ledger of what this does not stop}
+
+This is the chapter to read before deploying, and to read again afterwards.
+Every item is a real limitation of the design as it stands, and none of them
+is fixed by the mathematics.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.2in}X X@{}}
+\toprule
+\textbf{Limitation} & \textbf{What it means} & \textbf{What mitigates it} \\
+\midrule
+The channel is not audited & RSCP/1 has had exactly one reviewer, its author. It is not for the public internet & An independent review, before the channel carries anything you would mind losing \\
+\addlinespace
+The file keystore is not a hardware boundary & On a machine where the agent runs with the same privileges as everything else, the agent's memory reader probably reads the key files too & Implement \texttt{KeyCustody} for your token, and run the agent as a different account \\
+\addlinespace
+Prompt injection is not solved & The scrubber removes credential-shaped strings on a best-effort basis and says so & The architecture: the credential never enters the model's context, and the monitor recomputes the action \\
+\addlinespace
+A compromised endpoint defeats everything & If the attacker owns the machine, they own the model, the keystore and the plaintext & Hardware attestation narrows the window; it does not close it \\
+\addlinespace
+No traffic analysis protection & Record sizes and timing leak what the traffic is. The channel does not pad & Padding, if the deployment needs it \\
+\addlinespace
+No rate limiting & A peer can open a connection and send nothing & A front door that limits connections; the channel will not \\
+\bottomrule
+\end{tabularx}
+\caption{The ledger, first the boundary and the host. The last column is not a solution for most of these; it is what an operator has to do instead.}
+\label{tab:limits}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.2in}X X@{}}
+\toprule
+\textbf{Limitation} & \textbf{What it means} & \textbf{What mitigates it} \\
+\midrule
+Sealed data has no forward secrecy & A later compromise of the recipient's long-term ML-KEM key opens everything sealed to it & A short retention window, or per-archive recipient keys \\
+\addlinespace
+No revocation infrastructure & A compromised leaf is valid until it expires & Short validity windows. The root has no such mitigation \\
+\addlinespace
+The \texttt{any} policy is a trap & A mixed suite verified under \texttt{any} is as strong as its classical member & Use \texttt{all} \\
+\addlinespace
+No side-channel hardening & The implementations are not constant-time. On a shared machine with a hostile co-tenant this matters & A hardware implementation, or an isolated host \\
+\addlinespace
+The audit log can be rewritten wholesale & The seal detects it only if the seal itself is not rewritten & Publish the root somewhere the adversary cannot reach \\
+\addlinespace
+Archival data is already exposed & Anything encrypted under RSA or ECDH before the migration is already collectable & Nothing. This is the part that cannot be fixed later \\
+\bottomrule
+\end{tabularx}
+\caption{The ledger, continued: the data, the anchor and the log. The last row has no mitigation at all, and it is the one to read twice.}
+\label{tab:limits2}
+\end{table}
+
+
+\begin{seamnote}{The honest summary}
+This system does not make an AI agent safe. It makes the consequences of a
+compromised agent bounded and attributable, and it does it by taking the
+authority away from the agent and putting it behind a boundary that the
+agent cannot argue with.
+
+That is a smaller claim than the one usually made, and a larger one than
+the one usually achieved. The published evidence is unambiguous that
+detection-based defences leave a residual, that adaptive attackers recover
+it, and that the architectural defences that do work are the ones that bind
+authority to effect rather than the ones that try to recognise malice.
+
+The boundary has to be enforced outside the model, at a point where the
+effect is acquired, over bytes the model did not write. That is the whole
+design, and it is the part that is worth building.
+\end{seamnote}
+
+\section{What would have to be true for this to be worth building}
+
+\begin{itemize}
+\item That you are willing to be the trust anchor\idx{Anchor, trust}, with the operational
+discipline that implies. The root offline, leaf issuance manual, windows
+short.
+\item That your estate is small enough that a bespoke certificate format is
+acceptable. This is for a clinic, a law firm, a research group, a family.
+It is not for the public web, and it was never meant to replace the
+WebPKI.
+\item That you can put a deterministic monitor in the path of every
+consequential action. Without that, the signing layer adds nothing --- the
+system becomes a signing service with extra steps.
+\item That the agent runs as an untrusted component. If the agent can reach
+the keystore\idx{Keystore}, none of this is true, and no amount of it will help.
+\end{itemize}
+
+\section{Where to go next}
+
+The research direction with the most room is the one this design
+deliberately does not attempt: binding what a model read to what it is
+permitted to do, by a verifier that captures the bytes independently of the
+agent. The published work on context manifests, on key transparency and on
+attested execution is the attempt, and the gap between the proposal and a
+deployment is the largest gap in the whole field.
+
+The engineering direction with the most room is mundane and important: an
+independent review of the channel, a real hardware backend for the custody
+interface, and a revocation\idx{Revocation} story for a trust domain that wants one.
+
+And the operational direction with the most room is the least technical:
+writing the policy, auditing it, and checking that the deployment's actual
+behaviour matches what the policy says. Most of the failures this design
+has had, in the author's experience, have been somebody doing an ordinary
+thing in a hurry.
+
+\begin{keytakeaways}
+\item Extending the registry extends the certificates, the intents and the
+seals at once, because they are all written against it.
+\item The custody interface returns no secret material, which is what makes
+a hardware backend possible at all.
+\item Every monitor rule must be arithmetic over bytes the model did not
+write. A rule that asks the model is a rule of the wrong kind.
+\item The ledger of limits is twelve items long, and the mitigations for
+most of them are operational rather than cryptographic.
+\item The archival item cannot be fixed later. It is the only one on the
+list with no mitigation column.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``This makes the agent safe.''} It makes the agent's
+mistakes bounded and attributable. The agent can still be persuaded to
+propose anything; what it cannot do is produce an effect the monitor did
+not derive from the request.
+\item \textbf{``The audit log proves what happened.''} It proves that the
+log has not changed relative to a root that was published somewhere the
+adversary could not rewrite it. Both halves of that sentence matter.
+\item \textbf{``Post-quantum security is a solved problem.''} The
+primitives are standardised and the migration is scheduled. The
+architectural problems --- revocation in a private trust domain, sealing
+data with a forward-secrecy window, bounding an agent's authority across
+organisations --- are not.
+\item \textbf{``Everything in this book is implemented and tested.''} The
+software is implemented and tested, by its author, and the tests are
+published. It has not been audited, and the book says so on the page where
+the protocol is described rather than in a footnote.
+\end{commonmyths}

@@ -1,0 +1,221 @@
+% =====================================================================
+%  Chapter 13 — The Log, the Root, the Seal
+% =====================================================================
+\chapter{The Log, the Root, the Seal}
+\label{ch:audit}
+
+\section{What a log is for}
+
+A hash chain is a sequence of records in which each one commits to the one
+before it. Alter an entry and its hash changes, which changes the next
+entry's commitment, and so on to the end. Remove a suffix and the head no
+longer matches what a reader remembers.
+
+That is a tamper-evident log, and it is the oldest useful idea in
+cryptographic logging. It has one weakness on its own: it proves that the
+log has not changed, relative to the head you already hold. Somebody with
+write access can produce a completely different, internally consistent
+history and present it as the original.
+
+The answer is a second commitment --- one that is published, and published
+in a way that the adversary cannot rewrite --- plus a signature scheme that
+will still be sound when the history is checked.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{../figures/fig_audit.pdf}
+\caption{The three mechanisms. The chain detects alteration and deletion
+from the middle; the Merkle root\idx{Merkle root} commits to the whole history in 32 bytes;
+the seal is a signature over the root and the entry count.}
+\label{fig:audit}
+\end{figure}
+
+\section{The chain}
+
+Each entry carries a timestamp, an event name, an optional detail object,
+and the hash of the entry before it. The hash of an entry is computed over
+its canonical form, so that the chain is a function of the bytes rather
+than of the serialisation.
+
+Verification walks the entries in order, recomputing each hash and checking
+it against the previous entry's \code{prev}. An entry whose recomputed hash
+does not match the stored one is an altered entry. An entry whose
+\code{prev} does not match the previous entry's hash is a broken link. A
+gap in the sequence is a deletion.
+
+The chain is deliberately simple. There is no signature on each entry, and
+that is not an omission to be fixed later --- it is a consequence of the
+decision that the seal covers the whole log. Signing every entry would
+multiply the cost by the number of entries and would buy nothing that the
+seal does not already provide.
+
+\section{The Merkle root}
+
+A chain has a head, and a head proves nothing to somebody who does not
+already have it. The Merkle root is a commitment to the entire history in
+32 bytes, and it is what makes the log publishable.
+
+The construction is the one RFC~6962 uses for certificate transparency: the
+entry hashes are paired into a binary tree, each internal node is the hash
+of its two children, and the root is the top. A witness\idx{Inclusion witness} --- the path from
+an entry to the root --- proves that a particular entry is in the log
+without disclosing the rest of it.
+
+\begin{deeper}{Why the root, and not the head}
+Three properties follow from publishing a root rather than a head.
+
+A witness proves inclusion without disclosure. A third party who is given a
+root and a witness can check that a particular entry is in the log, and
+learn nothing about the entries around it.
+
+The root is short enough to publish everywhere: in a transparency log, in a
+press release, in a document, in a message to a colleague. The head of a
+long chain is not.
+
+And the root is what can be signed. A signature over the head commits to
+one entry; a signature over the root commits to the whole history.
+\end{deeper}
+
+\section{The seal}
+
+The root is signed, and the signature scheme is the point of the chapter.
+
+An Ed25519\idx{Ed25519} seal would prove nothing in twenty years. An adversary with a
+cryptographically relevant quantum computer\idx{CRQC} could produce a valid Ed25519
+signature over a root of their own choosing, backdate it, and present the
+whole rewritten history as authentic. The seal is exactly the artefact that
+such an adversary would forge, and it is the one artefact in the system that
+has to outlive the migration.
+
+So the seal is made with SLH-DSA\idx{SLH-DSA}, the hash-based scheme of
+Chapter~\ref{ch:slh}, whose security reduces to hash preimage resistance
+and which quantum search does not break.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.25in}X@{}}
+\toprule
+\textbf{Field} & \textbf{What it carries} \\
+\midrule
+\texttt{format} & The marker \texttt{rootsmith-audit-seal/1} \\
+\texttt{merkle\_root} & The root over the entry hashes \\
+\texttt{entry\_count} & How many entries the seal covers \\
+\texttt{signed\_at} & When the seal was made \\
+\texttt{signer} & The key identity that made it \\
+\texttt{signer\_\allowbreak algorithms} & Which algorithms it was signed with \\
+\texttt{signatures} & One signature per algorithm \\
+\bottomrule
+\end{tabularx}
+\caption{The seal. It carries the entry count as well as the root, and the
+reason is not tidiness: a root alone cannot distinguish ``the log has
+grown'' from ``the log was replaced with a different history that ends in
+the same root'', and the count makes truncation visible.}
+\label{tab:seal}
+\end{table}
+
+\section{The order of the checks, which is the bug this project had}
+
+A seal must be verified \emph{after} the chain. This is not a style
+preference and getting it wrong produces a false negative that is easy to
+mistake for a broken seal.
+
+The reason is in the definition. The Merkle root is computed over the
+\emph{stored} entry hashes, and there are two different attacks, and each
+mechanism catches a different one.
+
+If an attacker alters an entry's content but leaves its stored hash alone,
+the chain check notices immediately: the recomputed hash no longer matches
+the hash recorded in the next entry. The root is unaffected, because the
+root is computed over stored hashes and the stored hashes did not change.
+The seal still matches.
+
+If an attacker rewrites the log wholesale --- a different history, internally
+consistent, with its own hashes and its own chain --- the root changes, and
+the seal no longer matches.
+
+So the two mechanisms catch two different attacks: the chain catches
+alteration in place, and the seal catches replacement. A verifier that
+checks only the seal will report a tampered log as intact, because a seal
+commits to the stored hashes and not to the contents they are supposed to
+describe.
+
+\begin{seamnote}{The rule}
+Verify the chain first. Then verify the seal against the log. A seal that
+verifies over a chain that does not is not evidence of anything.
+\end{seamnote}
+
+The seal is a commitment to a history. The chain is what tells you whether
+the history you have is the history that was committed to. They are
+different questions, and the order is not arbitrary.
+
+\section{Where the anchor goes}
+
+A seal that lives in the same directory as the log it seals is not a seal.
+It is a file.
+
+This is the residual limitation the threat model states, and it is worth
+stating here as well, because it is the one place where the design's
+``no external service'' property costs something real.
+
+The options, in increasing order of infrastructure:
+
+\textbf{Publish the root somewhere append-only.} The technology already
+exists: Certificate Transparency\idx{Certificate Transparency}, RFC~6962 and RFC~9162, is an append-only
+public log of signed tree heads, with independent monitors and auditors. A
+deployment that wants its audit root to be publicly verifiable should
+publish it as a CT log entry, or adopt a transparency log of its own. The
+argument in Chapter~\ref{ch:permissions} about a blockchain-based PKI
+applies here too: the append-only public log already exists, it is
+auditable, and it does not need a consensus network to order its entries.
+
+\textbf{Publish it to several parties.} Send the root to a colleague, to a
+customer, to a regulatory filing, to a printed page in a safe. Any
+independent copy is an anchor that an adversary cannot rewrite quietly.
+This is crude and it works.
+
+\textbf{Keep it offline.} Store the sealed root on removable media in a
+safe, and check it against the live log on a schedule. This detects
+rewriting of the log but not of the seal.
+
+The design does not implement any of these, and the reason is worth
+stating plainly: each of them is an external dependency, and the whole point
+of the exercise was to have none. The right answer for a given deployment
+depends on what the log is for --- and for most deployments the log is
+there to support an internal investigation, not to satisfy a regulator who
+has never heard of it.
+
+\begin{keytakeaways}
+\item Three mechanisms, three jobs: the chain detects alteration and
+deletion from the middle; the Merkle root commits to the whole history in
+32 bytes and supports inclusion witnesses; the seal is the signature over
+the root and the entry count.
+\item The seal is made with SLH-DSA because it is the one artefact that has
+to outlive the migration. An Ed25519 seal is forgeable by a future
+adversary, and the whole history would be rewritten with it.
+\item The count in the seal is what makes truncation visible; a root alone
+cannot distinguish a grown log from a replaced one.
+\item Verify the chain before the seal. An entry altered in place leaves the
+root untouched, and only the chain check notices.
+\item A seal stored next to the log it seals is a file. Publication is an
+operational obligation, and Certificate Transparency is the existing
+answer when the log has to be publicly verifiable.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``The hash chain proves the log is authentic.''} It proves
+the log has not changed relative to the head you already hold. Somebody with
+write access can present a different, internally consistent history, and
+only the seal and its publication stop that.
+\item \textbf{``A signature over the head is enough.''} A signature over the
+head commits to one entry. A signature over the Merkle root commits to the
+whole history, and it is the root that supports inclusion witnesses.
+\item \textbf{``Verify the seal; if it matches, the log is fine.''} The
+seal commits to the stored entry hashes. An entry altered in place leaves
+those hashes untouched and the seal matching, and only the chain check
+notices.
+\item \textbf{``The log is on a server, so it is published.''} A file on a
+server is writable by whoever controls the server. Publication means a copy
+exists somewhere the adversary cannot rewrite --- and that is an operational
+decision, not a property of the software.
+\end{commonmyths}

@@ -1,0 +1,238 @@
+% =====================================================================
+%  Chapter 15 — Three Deployments
+% =====================================================================
+\chapter{Three Deployments}
+\label{ch:deploy}
+
+\section{Why deployments, and not features}
+
+The system in this book is small enough to describe in a chapter and large
+enough to be useless without a context. A trust anchor\idx{Anchor, trust} with no policy around
+it is a key file; a monitor with no grants is a function that always says
+no. The design decisions that matter --- how many leaves, how long they
+live, where the root sits, what the policy permits, what the log is
+evidence of --- are all decisions that only make sense against a situation.
+
+Three situations, because three is enough to show the shape of the problem
+and because they fail in different ways.
+
+\section{A clinic}
+
+\subsection{The shape}
+
+A clinic with three hundred thousand patient records, two locations, an
+appointment system, a billing system, and an AI agent that has been given
+the job of chasing missing discharge paperwork.
+
+The agent is genuinely useful for this. Chasing a discharge summary is
+text work spread across three systems, and it is exactly the kind of
+boring, high-volume, low-judgement work that a language model does well and
+a human does not want to do. It is also exactly the kind of work where an
+injection\idx{Prompt injection} would be most damaging, because the agent reads documents
+produced by other people and writes into the record.
+
+\subsection{What changes}
+
+The trust domain\idx{Trust domain} holds three things: a leaf for the agent's own service
+account, a leaf for the records store, and a leaf for the billing system.
+The root sits offline.
+
+The sealed envelope is where most of the value is. Patient records are
+written once and read many times, they must survive a hardware refresh, and
+the set of people who should be able to read them changes. The rewrapping
+property is what makes that manageable: when the records store is replaced
+or a department's access is withdrawn, the wrapper changes and the payload
+does not move.
+
+The audit log is a log of access, not of the records themselves. Every read
+by the agent is an entry; the seal is made weekly and the root is published
+to the practice manager and to a copy on removable media.
+
+\subsection{What they get wrong first}
+
+\textbf{They give the agent too much.} The first deployment grants the
+agent \code{http:GET} on everything, because the chasing job needs to read
+several systems. That grant\idx{Grant, policy} is the whole blast radius, and it is granted
+once, in a hurry, and never reviewed. The fix is unglamorous: narrow the
+grant to the resource patterns the job actually touches, and add the
+second pattern when the next job arrives.
+
+\textbf{They treat the addressable encryption requirement as satisfied by
+encryption.} The HIPAA Security Rule's technical safeguards list encryption
+and decryption of information at rest and in transmission as
+\emph{addressable}, not required --- and ``addressable'' means the
+organisation has to assess whether it is reasonable and appropriate, not
+that it is exempt. A deployment that encrypts the data and leaves the keys
+with a cloud provider has addressed the requirement in the letter and
+nothing else. The proposed rule of 6 January 2025 moves in the direction of
+requiring more, and an organisation that has already answered the question
+for itself is ahead of the requirement rather than behind it.
+
+\textbf{They run the signer on the agent's machine.} The signer is a script,
+and the script needs the keystore\idx{Keystore}, and the keystore is in the directory the
+agent's process can read. Nobody intended this; it happened because the
+first deployment had one machine. This is the failure the chapter on
+custody is about, and it is the one that costs the most, because it makes
+every other control decorative.
+
+\begin{deeper}{What the compliance framing does and does not settle}
+It is worth being careful here, because ``the regulation requires
+encryption'' is the kind of sentence that ends a conversation prematurely.
+
+The Security Rule is a framework, not a checklist. It requires an
+assessment, a plan, and policies; the encryption provision is addressable,
+which means the organisation must decide and document. What a self-hosted
+trust domain gives you is the ability to answer the question --- where is
+the key, who can use it, what happens when a person leaves --- with
+something other than a vendor's answer.
+
+What it does not give you is a compliance certificate. This book is not
+legal advice and this chapter is not a compliance plan. It is an
+engineering description of who holds the keys.
+\end{deeper}
+
+\section{A law firm}
+
+\subsection{The shape}
+
+Twenty-two partners, one document system, a client portal, and an agent
+that has been given the job of drafting first-pass case summaries from
+closed files.
+
+The distinguishing feature is not technical. It is that the client
+confidentiality obligation is a legal duty, not a policy preference, and
+that the firm's clients are named entities who have asked where their
+material is kept.
+
+\subsection{What changes}
+
+Fewer leaves, and a much shorter leaf lifetime. A law firm's estate does
+not need many identities, and the identities it has are long-lived. What
+it needs is that they can be issued quickly and expired quickly, because
+the people who hold them leave.
+
+The sealed envelope earns its keep here in a specific way: the
+client-confidentiality obligation usually runs for years. The firm's own
+key may be compromised in year three, and the files sealed to it are still
+there. The design answer is per-matter or per-client recipient keys, so
+that a compromise is contained to one matter rather than to the estate,
+combined with the rewrapping operation for rotation.
+
+The audit log is the firm's evidence of who looked at what. That is a
+different purpose from the clinic's, and it changes what the log should
+contain: not just that an access happened, but enough to reconstruct it.
+Which means the detail objects matter, and it means the log's retention
+period is set by the firm's own obligations rather than by convenience.
+
+\subsection{What they get wrong first}
+
+\textbf{They treat the agent's access as the firm's access.} The agent acts
+under the firm's credentials, and in the eyes of the client it is the firm.
+If the agent's grants are broader than a partner's, the firm has given the
+agent more authority than any human has. The grants have to be narrower
+than the narrowest human role that would plausibly do the job.
+
+\textbf{They keep the log on the same system as the files.} The log's value
+is as evidence. Evidence that lives where the accused party can write is
+worth very little, and in a dispute that is the question that will be asked
+first. The seal has to be published somewhere else --- to a partner, to
+counsel, to the client, to a bank.
+
+\textbf{They forget that the agent's context is the sensitive part.} The
+summarising agent reads closed files. Those files are the firm's most
+valuable material, and they are exactly what a prompt injection would try
+to exfiltrate. The design's answer --- the credential never enters the
+model's context, and the monitor recomputes the action from the request ---
+is the right one, and it is worth explaining to the partners in the plain
+terms of Chapter~\ref{ch:intent}.
+
+\section{A research group}
+
+\subsection{The shape}
+
+Eleven researchers, a shared cluster, a large instrument, and an agent that
+has been connected to the instrument's control API to run routine
+calibrations overnight.
+
+This is the case with the most unusual risk, and it is worth dwelling on.
+
+\subsection{What changes}
+
+The sealed envelope protects the research data, which is the easy part. The
+interesting part is the instrument.
+
+The agent's grants are narrow and the monitor's checks matter more than
+usual, because the instrument has physical consequences. A command that
+would be harmless on a file server --- move, delete, overwrite --- can
+damage an instrument, or interrupt a run that cost a month of telescope
+time, or in the worst case do something that cannot be undone.
+
+The design's contribution here is the monitor's derivation: the action is
+computed from the request's own method and path, so an agent that signs an
+intent for \code{instrument:read} and then sends \code{instrument:calibrate}
+is caught by arithmetic. And the grant list is the boundary: an overnight
+calibration job gets a grant for the calibration endpoint and for nothing
+else.
+
+\subsection{What they get wrong first}
+
+\textbf{They grant a general-purpose tool.} The agent was given a shell,
+because it was easier to give it a shell than to enumerate the three
+endpoints it needed. With a shell, the grant list has to describe the shell,
+and the monitor is checking whether a shell command matches a grant rather
+than whether the action is one that was authorised. The boundary has
+degraded into something that cannot be enforced, and the moment it
+degrades the whole design is decorative.
+
+\textbf{They let the agent run unattended with a broad grant.} The overnight
+job is unattended, which means no human is in the loop, which means the
+monitor is the only thing between the agent and the instrument. That is
+exactly the situation the design is for --- and it is also the situation in
+which a policy mistake has nobody to notice it for hours.
+
+\textbf{They share one identity across everyone.} One leaf for the group,
+because issuing per-researcher certificates was a nuisance. The audit log
+then answers the question ``who did this?'' with ``somebody in the group'',
+which is the question nobody wanted answered.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.1in}X X X@{}}
+\toprule
+\textbf{Decision} & \textbf{Clinic} & \textbf{Law firm} & \textbf{Research group} \\
+\midrule
+Number of leaves & Three & Few & One per researcher \\
+\addlinespace
+Leaf lifetime & Days & Days & Hours for unattended jobs \\
+\addlinespace
+Sealed data & The records store & Per matter or per client & The research
+archive \\
+\addlinespace
+Log contents & Access events & Access with detail & Instrument commands \\
+\addlinespace
+Seal published to & The practice manager and offline media & Counsel, a
+partner, the client & The group, and a copy outside the lab \\
+\addlinespace
+First mistake & Too broad a grant & The agent's access & A general-purpose
+tool \\
+\bottomrule
+\end{tabularx}
+\caption{The same architecture, three configurations. The architecture does
+not change; the grants, the lifetimes and the publication targets do.}
+\label{tab:deploy}
+\end{table}
+
+\begin{keytakeaways}
+\item The architecture does not change between deployments. The grants, the
+leaf lifetimes, the log contents and the publication targets do.
+\item Every one of these three gets the grant list wrong first, and in the
+same way: too broad, once, in a hurry.
+\item The sealed envelope earns its keep when the estate has to survive a
+key compromise or a change of people --- per-matter or per-client
+recipient keys are the containment strategy.
+\item The log's value depends on where it is published. Evidence that lives
+where the accused party can write is worth very little.
+\item For the research case, the agent has physical consequences, and a
+general-purpose tool destroys the boundary that everything else depends on.
+\end{keytakeaways}

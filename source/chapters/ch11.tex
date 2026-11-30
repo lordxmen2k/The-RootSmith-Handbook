@@ -1,0 +1,266 @@
+% =====================================================================
+%  Chapter 11 — RSCP/1\idx{Channel, RSCP/1}, Frame by Frame
+% =====================================================================
+\part{The Wires and the Vault}
+\thispagestyle{opener}
+% The channel, the sealed envelope, and the audit
+log.
+
+\chapter{RSCP/1, Frame by Frame}
+\label{ch:channel}
+
+\section{Why a small protocol}
+
+The channel in this system is called RSCP/1. It exists because TLS cannot be
+used for this, and the reason is worth stating precisely rather than as a
+gesture at the establishment.
+
+TLS is not broken by post-quantum\idx{Post-quantum cryptography} cryptography. It is being extended:
+RFC~10024\idx{RFC 10024} defines hybrid\idx{Hybrid key exchange} key agreement for TLS~1.3, and the deployment is
+under way. The problem is different. The widely deployed TLS stacks cannot
+sign with ML-DSA\idx{ML-DSA} or SLH-DSA\idx{SLH-DSA}, and every public TLS deployment ultimately
+trusts a browser vendor's root store --- which is precisely the dependency
+this design exists to remove.
+
+A protocol written for one trust domain\idx{Trust domain} can be small enough to read in
+full. RSCP/1 is four handshake messages and one record format. That is not
+a stylistic preference. It is the reason a reader can check it, and the
+reason an implementer can write it from the description in this chapter
+without consulting anything else.
+
+\begin{seamnote}{What this protocol is not}
+It has not been audited. It is not a substitute for TLS on the public
+internet. It has had exactly one reviewer, and that reviewer is the author
+of this book. It does not negotiate versions, does not support session
+resumption, does not do key updates, and does not implement a record
+padding scheme.
+
+It is for the case the owner asked about: an organisation securing its own
+data without asking a certificate authority, a browser vendor or a cloud
+provider for permission.
+\end{seamnote}
+
+\section{The four messages}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/fig_handshake.pdf}
+\caption{The handshake. Each signature is in its own frame, so a signature
+always covers a transcript\idx{Transcript} prefix that excludes the signature itself ---
+the shape TLS~1.3 uses with \texttt{CertificateVerify}.}
+\label{fig:handshake}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.05in}p{1.45in}X@{}}
+\toprule
+\textbf{Frame} & \textbf{Direction} & \textbf{Contents} \\
+\midrule
+\texttt{client\_hello} & C $\to$ S & \texttt{kem\_pub}, \texttt{x25519\_pub},
+\texttt{nonce}, the client's certificate \\
+\texttt{server\_hello} & S $\to$ C & \texttt{kem\_ct}, \texttt{x25519\_pub}, the
+server's certificate \\
+\texttt{server\_\allowbreak verify} & S $\to$ C & The server's signature over the
+transcript so far \\
+\texttt{client\_\allowbreak verify} & C $\to$ S & The client's signature over the
+transcript so far \\
+\bottomrule
+\end{tabularx}
+\caption{The four messages. The server's signature covers the transcript
+including the client's hello and the server's hello; the client's covers
+the same plus the server's verify.}
+\label{tab:handshake}
+\end{table}
+
+The transcript is a running digest. Every frame that either side sends is
+canonicalised and folded into it:
+
+\begin{equation}
+t_{i+1} = \operatorname{SHA256}\bigl(t_i \,\|\, \operatorname{canon}(F_i)\bigr),
+\end{equation}
+
+starting from $t_0 = \operatorname{SHA256}(\operatorname{canon}(\text{client\_hello}))$.
+Both peers compute the same sequence, which is why the digests agree at the
+end of the handshake and why the transcript can be bound into an intent.
+
+Because each signature is carried in its own frame, a signature always
+covers a transcript prefix that excludes the signature itself. This is the
+same shape as TLS~1.3's \code{CertificateVerify}, and it is what makes the
+two sides agree on what was signed.
+
+\begin{deeper}{Why the server's hello is not signed by the client}
+The client's signature covers the server's hello, which includes the
+server's ephemeral X25519\idx{Diffie-Hellman, X25519} public key and the ML-KEM\idx{ML-KEM} ciphertext. That is
+what binds the client's key agreement to the server's identity: a man in
+the middle who substituted a different \code{kem\_ct} or a different
+\code{x25519\_pub} would change the transcript, and the client's signature
+would no longer verify against the transcript the server computed.
+
+The reverse --- the server signing the client's hello --- is what binds the
+server's key agreement to the client's identity, and prevents an attacker
+from replaying a recorded client hello to a server.
+
+Both directions are signed, and the order matters: the server signs first
+because it has to authenticate the client's certificate before it will
+proceed at all.
+\end{deeper}
+
+\section{The key agreement}
+
+By the time the client's signature is verified, both sides hold everything
+they need.
+
+The client generated, for this handshake only, an ML-KEM-768 key pair and an
+X25519 key pair. The server generated its own X25519 key pair and
+encapsulated to the client's ML-KEM public key, producing a ciphertext and a
+shared secret. The client decapsulates that ciphertext.
+
+The shared secret is the concatenation, in this order, of the ML-KEM shared
+secret and the X25519 shared secret: 64 bytes, exactly as RFC~10024
+specifies for \code{X25519MLKEM768}. The X25519 exchange is refused if the
+shared secret is degenerate --- the all-zero\idx{All-zero shared secret} check of RFC~7748\idx{RFC 7748} §6.1, which
+RFC~10024 requires and which the implementation performs explicitly rather
+than relying on the library to raise.
+
+\section{The session keys}
+
+The shared secret is not a key. It is expanded:
+
+\begin{equation}
+k_{c2s} = \operatorname{HKDF}\bigl(s \,\|\, \tau,\ \text{label} \,\|\, \texttt{c2s}\bigr),
+\qquad
+k_{s2c} = \operatorname{HKDF}\bigl(s \,\|\, \tau,\ \text{label} \,\|\, \texttt{s2c}\bigr),
+\end{equation}
+
+where $s$ is the 64-byte shared secret and $\tau$ is the transcript hash at
+the end of the handshake, used as the salt. The labels are the
+\emph{directions}, not the roles --- there is deliberately no role parameter
+anywhere in the derivation, because a role-dependent label would give the
+two peers different answers.
+
+\begin{seamnote}{Forward secrecy, stated exactly}
+Both the ML-KEM key pair and the X25519 key pair are generated for the
+handshake and discarded when it ends. No long-term key is an input to the
+derivation, and the certificates carry signature keys only. There is no
+long-term agreement key anywhere in the system to be compromised later.
+
+Therefore: compromising a leaf key, or the root, after the fact does not
+expose the traffic of earlier sessions.
+
+It is worth being precise about why, because the intuitive reason is wrong.
+It is not that each session has a different transcript --- the transcript is
+public and the adversary has a copy. The transcript is a salt. The secret
+in the derivation is the ephemeral shared secret, and that is what is gone.
+
+What is \emph{not} covered: an adversary who captures the peer's memory
+during the handshake takes the ephemeral keys with it and owns that
+session. And because the agreement keys are ephemeral, a session cannot be
+resumed --- a resumed session is a new handshake.
+\end{seamnote}
+
+\section{The record format}
+
+Once the session is established, the channel carries records.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{../figures/fig_record.pdf}
+\caption{A record and its additional authenticated data. The digest in the
+additional data is the running transcript, so a record cannot be replayed
+onto a different session.}
+\label{fig:record}
+\end{figure}
+
+Each record is a canonical JSON frame of three fields --- \code{type},
+\code{seq} and \code{ct} --- preceded by a four-byte big-endian length
+prefix. The ciphertext is AES-256-GCM\idx{AES-256-GCM} under the direction's key.
+
+The nonce is a four-byte fixed prefix \code{RSCH} followed by the
+eight-byte big-endian sequence number, so it is unique per key per
+direction without ever repeating.
+
+The additional authenticated data carries four things: the protocol label,
+the direction, the sequence number, and the current transcript digest.
+Three consequences follow, and each of them is a property worth having.
+
+\textbf{Reordering is rejected}, by the sequence check on receipt.
+\textbf{Replay onto a different session is rejected}, because the transcript
+digest in the additional data is different.
+\textbf{A record cannot be moved between directions}, because the direction
+is in the additional data and the two directions use different keys.
+
+The transcript is advanced by received records as well as sent ones, and the
+additional data is computed \emph{before} the received frame is folded in ---
+the same order the sender used when it computed it. Getting that order
+wrong produces a channel that fails on the first record in each direction,
+and the failure looks like a nonce problem rather than an ordering problem.
+
+\section{The one implementation detail that will bite you}
+
+The handshake and the channel must share \emph{one} framer.
+
+This is not a style point. Two buffers over one socket each hold part of
+the stream, and a handshake frame coalesced with the first record in a
+single TCP segment is silently lost: the handshake's framer takes the
+first four bytes of the record, misreads them as a length, and waits for a
+frame that never comes.
+
+The symptom is an intermittent hang --- one connection in three --- and the
+symptom class is the thing to remember: anything that passes alone and
+fails intermittently under load. It survived a test suite that ran the happy
+path once, and it was found by running the handshake and the first record
+over a real socket rather than over a pair of in-memory queues.
+
+\begin{deeper}{What else a small protocol leaves out, and why that is a feature}
+A protocol that negotiates nothing cannot be downgraded. There is no
+version field that an attacker can rewrite, no cipher suite list to strip
+the post-quantum half from, no extension mechanism to carry an unexpected
+instruction.
+
+The cost is real and it should be stated. There is no cipher-suite
+negotiation, so a peer that does not support the algorithms simply fails to
+connect --- which is correct, and is what the hybrid is for during a
+transition, because the hybrid is negotiated by the deployment rather than
+by the protocol.
+
+There is no key update, so a long-lived session cannot rotate its traffic
+keys. In a design where the whole point is that the agreement is ephemeral
+and the traffic keys are derived from it, the right answer is to open a new
+session, and the protocol supports exactly that.
+\end{deeper}
+
+\begin{keytakeaways}
+\item RSCP/1 is four handshake messages and one record format, and it is
+small enough to implement from this chapter.
+\item The transcript is a running hash of the canonical frames, and each
+signature covers a prefix that excludes itself.
+\item The shared secret is 64 bytes --- ML-KEM then X25519, in the order
+RFC~10024 specifies --- and the degenerate-secret check is performed
+explicitly.
+\item The session keys come from HKDF\idx{Key derivation function} over the shared secret, salted with
+the transcript, labelled by direction and never by role.
+\item One framer serves the handshake and the channel. Two is the bug that
+produces an intermittent hang, and it is the failure to remember.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``TLS is broken, so we wrote our own.''} TLS is not broken and
+is being extended with post-quantum key agreement. The reason for RSCP/1 is
+that the deployed stacks cannot sign with the algorithms this design needs,
+and that every public TLS deployment trusts a root store this design
+exists to replace.
+\item \textbf{``Forward secrecy comes from the transcript being different
+each time.''} The transcript is public. Forward secrecy comes from the
+agreement keys being ephemeral and from no long-term key entering the
+derivation.
+\item \textbf{``The nonce is unique because of the sequence number.''} It
+is unique because the sequence number is unique \emph{per key per
+direction}, and the two directions use different keys. Reusing a key with a
+repeated sequence number would be catastrophic, and the counter is what
+prevents it.
+\item \textbf{``A small protocol has fewer bugs.''} It has fewer
+\emph{places} for bugs. The bugs it has are the ones you would have anyway,
+and they are found by reading the whole thing, which is the point.
+\end{commonmyths}

@@ -1,0 +1,290 @@
+% =====================================================================
+%  Chapter 14 — From Zero to a Working Domain
+% =====================================================================
+\part{Running It}
+\thispagestyle{opener}
+% Installing it, deploying it, extending it, and what
+it does not stop.
+
+\chapter{From Zero to a Working Domain}
+\label{ch:zero}
+
+\section{What you need before you start}
+
+Two dependencies, both open source, and neither of them is a service.
+
+\code{pqcrypto} is the post-quantum backend. It wraps liboqs and implements
+FIPS~203, FIPS~204 and FIPS~205. \code{cryptography} is the classical
+backend: AES-256-GCM\idx{AES-256-GCM}, X25519\idx{Diffie-Hellman, X25519} and Ed25519\idx{Ed25519}. Both are installable from PyPI.
+There is no account, no key to fetch, no configuration file, and nothing to
+phone home to.
+
+\begin{seamnote}{The refusal that is worth reading once}
+If the post-quantum\idx{Post-quantum cryptography} backend is not importable, every operation that needs
+it raises. There is no flag, no environment variable, and no heuristic that
+quietly substitutes a classical algorithm. The error message says what is
+missing and what to install.
+
+The reason is not pedantry. A deployment that believes it is quantum-safe
+must never be one library upgrade away from not being quantum-safe, and the
+upgrade is exactly when nobody is reading the logs.
+\end{seamnote}
+
+\begin{codeblock}
+pip install pqcrypto
+python -m rootsmith.demo
+\end{codeblock}
+
+The demo runs the whole system against itself and prints what happened. No
+certificate authority, browser, cloud provider or network service is
+contacted at any point. If the demo runs, the backend is present and the
+system works end to end.
+
+\section{Step one: look at what you have}
+
+\begin{codeblock}
+python -m rootsmith.cli algorithms
+\end{codeblock}
+
+This prints the algorithm registry: the name of every primitive the system
+knows, its kind, the standard it comes from, and whether it is
+quantum-resistant.
+
+\begin{codeblock}
+algorithm           kind        standard      pq
+Ed25519             signature   RFC 8032      no
+ML-DSA-44           signature   FIPS 204      yes
+ML-DSA-65           signature   FIPS 204      yes
+ML-DSA-87           signature   FIPS 204      yes
+ML-KEM-1024         kem         FIPS 203      yes
+ML-KEM-768          kem         FIPS 203      yes
+SLH-DSA-SHA2-128s   signature   FIPS 205      yes
+SLH-DSA-SHA2-256s   signature   FIPS 205      yes
+SLH-DSA-SHAKE-128s  signature   FIPS 205      yes
+X25519              kem         RFC 7748      no
+\end{codeblock}
+
+Read that table once and you have read the system's cryptographic policy.
+There are no other algorithms in it, there is no configuration switch that
+adds one, and the registry refuses to construct a suite that contains no
+quantum-resistant member when the policy is \code{any}.
+
+\section{Step two: forge a root}
+
+\begin{codeblock}
+rootsmith anchor init --dir ./vault --name "Clinic Root"
+\end{codeblock}
+
+This creates a keystore\idx{Keystore} directory, mode 0700, and writes a self-signed root
+certificate into it. The default suite is ML-DSA\idx{ML-DSA}-65 and Ed25519.
+
+Now do the thing that matters: check where the root key actually is.
+
+\begin{codeblock}
+ls -la ./vault
+\end{codeblock}
+
+The directory should be 0700 and the key files 0600. If they are not, fix
+them before you go any further, because everything downstream assumes that
+the root is not readable by the account the agent runs as.
+
+\begin{deeper}{What to do with the root, in practice}
+In the demonstration above, the root is a file in a directory next to your
+work. In a real deployment it should not be.
+
+The pattern that works: generate the root on an offline machine, use it to
+issue the leaves you need, and then keep it --- in the safe, on the
+removable medium, in the same drawer as the keys to the safe --- for the
+next time you need it. Leaf issuance is occasional and manual. The root's
+whole value is that it is not convenient.
+
+Do not put the root in the same keystore as the leaf keys if the leaf
+keystore is going to be on a machine with a network connection. That is one
+of the two ways to defeat the entire design, and it is a way that does not
+look like a mistake while you are making it.
+\end{deeper}
+
+\section{Step three: issue a leaf}
+
+\begin{codeblock}
+rootsmith anchor issue --dir ./vault --id server \
+    --name "clinic-api" --out server.json
+\end{codeblock}
+
+This creates a key pair under the identity \code{server}, writes the secret
+into the keystore, and signs a leaf certificate with the root. The leaf
+defaults to a ninety-day validity window\idx{Cryptoperiod}, which you can change with
+\code{--days}.
+
+Verify it before you use it:
+
+\begin{codeblock}
+rootsmith anchor verify --cert server.json --root ./vault/root.json
+\end{codeblock}
+
+The verifier checks the certificate against the pinned root, checks the
+validity window against the current time, and checks that the suite meets
+the policy.
+
+\section{Step four: propose, sign, check}
+
+This is the four-step loop that every consequential action goes through, and
+it is worth running by hand once before you automate any of it.
+
+\begin{codeblock}
+# 1. the model proposes an action, bound to the bytes it is about to send
+rootsmith intent propose --actor agent://planner --subject patient/42 \
+    --action http:GET --resource /patients/42/discharge \
+    --params '{"path":"/patients/42/discharge"}' \
+    --request examples/request.bin --out intent.json
+
+# 2. a signer, holding the key the model cannot reach, signs it
+rootsmith intent sign --dir ./vault --id server \
+    --intent intent.json --out intent.signed.json
+
+# 3. the monitor decides
+rootsmith monitor check --policy examples/policy.json \
+    --intent intent.signed.json --request examples/request.json
+
+# 4. and the intent verifies on its own terms
+rootsmith intent verify --cert server.json \
+    --intent intent.signed.json --request examples/request.bin
+\end{codeblock}
+
+Look at what step 1 does and does not do. It writes a file. It does not
+sign anything, and it cannot: the module that proposes has no import path
+to the keystore. Step 2 is a separate invocation, running as a separate
+process, with access to the key --- and it is the step you can put on the
+other side of a policy boundary.
+
+Step 3 is where the decision happens, and note what it is given: the
+policy, the signed intent, and the request. It does not ask the model
+anything, and it does not ask the signer anything. It recomputes.
+
+\section{Step five: the channel, the vault and the log}
+
+The channel is two commands:
+
+\begin{codeblock}
+rootsmith channel serve --dir ./vault --id server \
+    --cert server.json --root ./vault/root.json --port 8443
+
+rootsmith channel client --dir ./vault --id client \
+    --cert client.json --root ./vault/root.json --port 8443 \
+    --message "hello"
+\end{codeblock}
+
+The vault is three:
+
+\begin{codeblock}
+rootsmith sealed wrap --in records.tar --to <recipient ML-KEM public key> \
+    --out records.sealed
+rootsmith sealed unwrap --in records.sealed --dir ./vault --id server \
+    --out records.tar
+rootsmith sealed rewrap --in records.sealed --dir ./vault --id server \
+    --to <new recipient key> --out records.rewrapped
+\end{codeblock}
+
+And the log is four:
+
+\begin{codeblock}
+rootsmith audit append --log audit.json --event session.open
+rootsmith audit verify --log audit.json
+rootsmith audit seal --log audit.json --dir ./vault --id server --out seal.json
+rootsmith audit check --log audit.json --seal seal.json --dir ./vault --id server
+\end{codeblock}
+
+Note the order in the last pair: \code{audit verify} before \code{audit
+check}. The seal is verified against a log whose chain has already been
+checked, and Chapter~\ref{ch:audit} explains why that order is not
+optional.
+
+\section{Step six: run the tests}
+
+\begin{codeblock}
+python -m pytest tests/ -q
+\end{codeblock}
+
+The suite is part of the project, not an extra. It is what pins the
+properties this book has been claiming: that the agreement keys are
+ephemeral, that the long-term keys never reach the key derivation\idx{Key derivation function}, that a
+degenerate Diffie--Hellman key is refused, that a policy cannot widen, that
+the seal cannot pass over a broken chain.
+
+If you change the code, run the tests. If you change the code and the tests
+still pass but you had to change them to make them pass, read the diff
+twice.
+
+\begin{deeper}{The tests that are worth reading first}
+Three of them are the ones that encode the book's claims rather than the
+code's behaviour.
+
+\code{test\_the\_agreement\_keys\_are\_generated\_per\_handshake} proves
+that the same identity twice agrees on different keys, which is what makes
+forward secrecy\idx{Forward secrecy} true rather than asserted.
+
+\code{test\_no\_long\_term\_secret\_reaches\_the\_key\_agreement} proves
+that the shared secret is made of ephemeral material only.
+
+\code{test\_the\_session\_key\_does\_not\_depend\_on\_the\_identity\_keys}
+proves that the derivation is a function of the shared secret and the
+transcript\idx{Transcript}, by running it with two different identities and comparing.
+
+And \code{test\_sealed\_data\_is\_not\_forward\_secret} asserts a
+\emph{limitation}: that a long-term key alone opens data sealed under it.
+Tests that pin limitations are unusual, and this one exists because the
+documentation once claimed the opposite of what the code did.
+\end{deeper}
+
+\section{The first deployment checklist}
+
+Before the first real use, in this order.
+
+\begin{enumerate}
+\item The root key is offline, and the leaf keystore is not readable by the
+account the agent runs as. Check the modes; do not assume them.
+\item The policy is written by a human, and every grant\idx{Grant, policy} is one you would
+be willing to explain to a regulator.
+\item The agent and the signer run as different accounts, and the signer is
+not something the agent can invoke directly --- there is a human or a
+workflow in between.
+\item The audit log is being written, and the root is being published
+somewhere the adversary cannot rewrite it.
+\item The validity windows are short enough that a stolen leaf expires, and
+short enough that a compromised root is a scheduled event rather than a
+permanent one.
+\item Somebody has read Chapter~\ref{ch:limits} and knows what this does
+not protect against.
+\end{enumerate}
+
+\begin{keytakeaways}
+\item Two dependencies, no services, no accounts. The demo is the smoke
+test: if it runs, the backend is present and the system works end to end.
+\item The algorithm registry is the cryptographic policy, printed in one
+table. Read it once.
+\item The four-step loop --- propose, sign, check, verify --- is the same
+whatever you are automating. The model never signs; the monitor never
+asks.
+\item Run the test suite. Three of its tests pin the claims this book
+makes, and one pins a limitation.
+\item The deployment checklist is the chapter. Most of the failures this
+design has are operational, not cryptographic.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``Install the library and it is quantum-safe.''} It is
+quantum-safe if the post-quantum backend is present, and the registry will
+tell you whether it is. The failure mode is a deployment that believes it
+is protected and is not, which is why the fallback is an error rather than
+a substitution.
+\item \textbf{``The monitor needs the model to confirm the intent.''} It
+does not, and it must not. The moment the decision depends on the model's
+account of what it did, the decision is the model's.
+\item \textbf{``We can let the agent call the signer directly.''} Then the
+agent's proposal is signed without anything in between, and the monitor
+becomes advisory. The separation between proposing and signing is the
+design.
+\item \textbf{``The root in the vault directory is fine for now.''} For the
+demonstration, yes. For a deployment, the root is the whole trust domain\idx{Trust domain}
+and it belongs in a safe.
+\end{commonmyths}

@@ -1,0 +1,759 @@
+% =====================================================================
+%  BACK MATTER — The RootSmith Handbook
+% =====================================================================
+
+\backmatter
+
+% ---- What's Next ----------------------------------------------------------
+\chapter*{What's Next}
+\addcontentsline{toc}{chapter}{What's Next}
+\markboth{What's Next}{What's Next}
+\thispagestyle{plain}
+
+The most likely future for private trust domains is not that they replace
+the WebPKI. It is that they stop being exotic.
+
+The arguments that made a private root look like a hobbyist's project in
+2023 have mostly dissolved. X.509 can carry ML-DSA, in RFC~9881, and the
+composite form in RFC~10073. The hybrid key exchange is standardised in
+RFC~10024 and is already the default in the major browsers and TLS
+libraries. NIST's transition instruction, IR~8547, gives every organisation
+a date and a definition of deprecated.
+
+What has not changed is the reason to do it anyway. An organisation that
+holds its own root has a trust boundary it can account for: a list of keys
+it issued, a list of people who can use them, and a revocation question
+with a known shape. An organisation that does not hold its own root has a
+boundary it inherits, along with a policy for a key type it does not use,
+and a root program whose rollover schedule it does not control.
+
+Three developments would change the picture, and all three are already
+under way.
+
+\textbf{Attestation that is actually deployable.} The RATS architecture and
+the SEAT working group's use cases describe how a remote party can check
+that a machine is in a known state. When that becomes routine rather than
+specialist, the window in which a compromised host defeats the design
+narrows, and the file keystore stops being the weak point it is today. It
+would not close the window --- a process authorised to use a key can still
+ask for a signature --- but it would make the residual smaller.
+
+\textbf{Key transparency at scale.} Google published a design for it, and
+there are working drafts. A public, auditable map of which keys exist for
+which identities would give a private trust domain the one thing it lacks:
+a way for a third party to check that a key is legitimate without being
+given the root. That is the missing piece of revocation, and it is being
+worked on.
+
+\textbf{Independent review of small protocols.} The channel in this book is
+about four hundred lines. It has had one reviewer. The economics of
+reviewing a protocol that small should not be a barrier --- and the
+alternative is worse: a protocol nobody reviews, running for twenty years
+inside a clinic, holding the keys.
+
+\begin{quote}
+\textbf{Three things worth watching.} A private trust domain that publishes
+its root as a transparency log entry. A hardware custody backend that
+implements the same five-method interface, so that the boundary can move
+without the protocol noticing. And a deployment that writes down what it
+does \emph{not} protect against, and keeps that document next to the root
+key.
+\end{quote}
+
+What would not move the situation is a certificate authority that sells
+post-quantum certificates. That product is a good idea, and it solves a
+problem that the organisations in this book do not have: they are not
+selling certificates to strangers. They are checking their own notes
+against their own root.
+
+% ---- Glossary --------------------------------------------------------------
+\chapter*{Glossary}
+\addcontentsline{toc}{chapter}{Glossary}
+\markboth{Glossary}{Glossary}
+\thispagestyle{plain}
+
+\noindent\small
+Every term below is defined here in the sense in which this book uses it.
+Terms are defined as the book uses them and not in general.
+
+\vspace{8pt}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,
+  font=\sffamily\bfseries\small,itemsep=5pt]
+
+\item[Addressable] In the HIPAA Security Rule, a specification that is not
+optional but whose implementation is subject to an assessment of whether it
+is reasonable and appropriate. It is not an exemption.
+
+\item[Additional authenticated data] Data that is not encrypted but is
+authenticated along with the ciphertext, and that is not stored with it.
+In RSCP/1 it carries the direction, the sequence number and the running
+transcript digest.
+
+\item[Attestation] A statement by a remote party about the state of a
+machine, produced by that machine. See remote attestation.
+
+\item[Canonicalisation] The reduction of a document to a single byte
+string, so that two parties computing a digest over it compute the same
+digest. This book uses a strict subset of RFC~8785.
+
+\item[Composite signature] A signature made with more than one algorithm,
+verified under a policy. Under \texttt{all} it is as strong as its strongest
+member; under \code{any}, as strong as its weakest.
+
+\item[Confidentiality] The property that an adversary who obtains the
+ciphertext cannot read the plaintext. AES-256 retains about 128 bits of it
+against a quantum adversary.
+
+\item[Context digest] The SHA-256 of a segment of context as it was
+actually supplied to the agent. The runtime computes them; the agent
+claims them; the monitor compares them.
+
+\item[CRQC] A cryptographically relevant quantum computer: one large
+enough and accurate enough to break the public-key cryptography in use
+today. No such machine exists.
+
+\item[Data key] The random symmetric key that encrypts a payload in the
+sealed envelope. It exists only in memory while the payload is read or
+written.
+
+\item[Decapsulation] The operation that recovers an ML-KEM shared secret
+from a ciphertext and a decapsulation key. It never fails: on a bad
+ciphertext it returns a different, wrong secret.
+
+\item[Discovery, attribute] A property of the agent's own reach --- the
+tools, data and context it can see --- as opposed to its authority, which
+is what it is permitted to do.
+
+\item[Effectuation denial] Arranging that a malicious input cannot produce
+an unauthorised effect, rather than attempting to detect the input. It does
+not require the injection to be caught.
+
+\item[Envelope] The stored form of a sealed file: the KEM ciphertext, the
+wrapped data key, the payload ciphertext and the associated data.
+
+\item[Expiry] The end of a certificate's or an intent's validity window.
+The mechanism by which a compromised key stops working without a
+revocation service.
+
+\item[FIPS 203, 204, 205] The three post-quantum standards published by
+NIST on 13 August 2024: ML-KEM, ML-DSA and SLH-DSA respectively.
+
+\item[Forward secrecy] The property that compromising a long-term key
+later does not expose the traffic of earlier sessions. The channel has it,
+because the agreement keys are ephemeral. Sealed data does not, because the
+recipient's key is long-term by design.
+
+\item[Framer] The length-prefixed JSON framing over a socket. The
+handshake and the channel must share one, or a coalesced frame is lost.
+
+\item[Grant] One entry in a policy: a tool, the resource it may touch, and
+the constraints on its parameters. Anything not granted is denied.
+
+\item[Hardware security module] A device that holds private keys and
+performs cryptographic operations with them, without releasing the key
+material.
+
+\item[Hybrid] A construction that combines a post-quantum and a classical
+primitive so that both are required to break it. In key establishment the
+combination is concatenation; in a composite signature it is a policy.
+
+\item[Implicit rejection] The mechanism by which ML-KEM decapsulation
+returns a plausible but wrong secret for an invalid ciphertext, instead of
+an error that an attacker could use as an oracle.
+
+\item[Inclusion witness] The path from an entry to the Merkle root that
+proves the entry is in the log without disclosing the log's other
+contents.
+
+\item[Intent] A signed statement of a proposed action, bound to the
+request bytes, to the context that was read, and to the channel it will
+travel over. It is a statement, not a request, and it is not an authority.
+
+\item[KeyCustody] The interface a key backend implements. Five methods,
+none of which returns secret material, which is what allows the key to
+stay inside hardware.
+
+\item[Learning with errors] The problem behind ML-KEM: given a public
+value $b = As + e \bmod q$ with a small error $e$, recover the secret
+$s$.
+
+\item[Module lattice] A lattice of vectors in $R_q^k$, where
+$R_q = \mathbb{Z}_q[X]/(X^{256}+1)$. The structure is what makes the
+arithmetic fast enough to use and is tolerated by the worst-case
+reductions.
+
+\item[Monitor, reference] The component that decides whether a proposed
+action is permitted. Complete, mediated and unbypassable; it recomputes
+the action from the request rather than believing the proposal.
+
+\item[PKCS\#11] The OASIS standard for cryptographic tokens, version 3.1.
+The target backend for a deployment that moves its key custody into
+hardware.
+
+\item[Post-quantum] Cryptography whose security is not expected to be
+affected by a cryptographically relevant quantum computer. It is a claim
+about a future adversary, and the standards are careful about the wording.
+
+\item[Privilege, least] The property that an actor may do only what has
+been explicitly granted to it. There is no default-allow path.
+
+\item[Proof of possession] The demonstration that a party holds the
+private key corresponding to a public key it presents, as distinct from
+the presentation of the public key alone.
+
+\item[Rekeying] Rotating a key. In the sealed envelope, rewrapping rotates
+the wrapper without touching the payload.
+
+\item[Remote attestation] The mechanism by which a remote party checks
+that a machine is in a known state. The design in this book does not
+depend on it and says so.
+
+\item[Revocation] The withdrawal of a key before its expiry. This design
+has no revocation infrastructure, and short validity windows are what
+stand in its place.
+
+\item[Root certificate] A self-signed certificate holding the trust
+anchor. It is the only thing in the system whose lifetime is unbounded,
+and the only one signed with a hash-based scheme.
+
+\item[Seal] A signature over an audit log's Merkle root and entry count.
+Made with SLH-DSA, because it is the one artefact that must outlive the
+migration.
+
+\item[Shrink-only] The rule that a policy replacement is accepted only if
+every grant in it is at least as tight as some grant in the current
+policy. A model that tries to widen its permissions gets an exception, and
+the original stays in force.
+
+\item[Subject, certificate] The entity a certificate is about. Its
+\emph{public keys} are used by others to check signatures the subject
+makes, which is a different operation from checking the issuer's.
+
+\item[Taint] Context that is known to be hostile, recorded as a set of
+digests. An intent whose context digests intersect that set is refused.
+
+\item[Transcript] The running digest of everything exchanged on a
+channel. It is public, and it is used as a salt rather than as a secret.
+
+\item[Trust domain] One root, the leaves it issued, and the software that
+pins it. Nothing outside it is trusted, and nothing inside it is
+anonymous.
+
+\item[WOTS+] A one-time signature scheme built from a hash function, whose
+security is exactly the preimage resistance of that hash. It is the leaf
+layer of SLH-DSA.
+\end{description}
+\clearpage
+
+% ---- Notes and References --------------------------------------------------
+\chapter*{Notes and References}
+\addcontentsline{toc}{chapter}{Notes and References}
+\markboth{Notes and References}{Notes and References}
+\thispagestyle{plain}
+
+\noindent\small
+Every factual claim in this book is traced to one of the sources below.
+The sourcing convention is stated here so that a reader can tell what kind
+of support a claim has. \textbf{[read]} means the full text was read, in the
+original. \textbf{[primary document]} means an institutional document read at
+the publisher's own page. \textbf{[record]} means the bibliographic record
+was confirmed but the full text was not read, and no load-bearing claim
+rests on it. \textbf{[source code]} means the implementation itself, in the
+published repository. A vendor page, a news item or an explainer is never
+used as support for a technical claim.
+
+\vspace{10pt}
+\noindent\textbf{A. The post-quantum standards.}\par
+\vspace{2pt}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,
+  labelsep=0pt,font=\sffamily\bfseries\small,itemsep=4pt]
+
+\item[National Institute of Standards and Technology (13 August 2024)]
+\emph{FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard}.
+\url{https://doi.org/10.6028/NIST.FIPS.203}.
+\textbf{[primary document]} --- the source of the parameter sets (Table 2:
+$n = 256$, $q = 3329$, $k$ in $\{2,3,4\}$), the sizes (Table 3:
+ML-KEM-768 with an 1184-byte encapsulation key, a 2400-byte decapsulation
+key and a 1088-byte ciphertext), the security categories (512 is category
+1, 768 is category 3, 1024 is category 5), the decapsulation-failure
+definition in \S3.2, and the implicit rejection in \S7.4, with the
+requirement that the implicit-reject flag be destroyed before the routine
+returns.
+
+\item[National Institute of Standards and Technology (13 August 2024)]
+\emph{FIPS 204: Module-Lattice-Based Digital Signature Standard}.
+\url{https://doi.org/10.6028/NIST.FIPS.204}.
+\textbf{[primary document]} --- the source of the ML-DSA parameter sets and
+the sizes in Table 2 (ML-DSA-44 with a 1312-byte public key and a
+2420-byte signature; ML-DSA-65 with 1952 and 3309; ML-DSA-87 with 2592 and
+4627), and of the note in \S3.1 that the private key may be stored as a
+32-byte seed.
+
+\item[National Institute of Standards and Technology (13 August 2024)]
+\emph{FIPS 205: Stateless Hash-Based Digital Signature Standard}.
+\url{https://doi.org/10.6028/NIST.FIPS.205}.
+\textbf{[primary document]} --- the source of the twelve parameter sets in
+Table 2, of the \S11 security-strength claim quoted in
+Chapter~\ref{ch:slh} --- including the standard's own use of the word
+``claimed'' --- and of the note that the scheme does not have the
+message-bound signature property.
+
+\item[National Institute of Standards and Technology (27 October 2026)]
+\emph{IR 8547: Transition to Post-Quantum Cryptography Standards}.
+\url{https://doi.org/10.6028/NIST.IR.8547}.
+\textbf{[primary document]} --- the source of the deprecation and
+disallowance dates for ECDSA, EdDSA and RSA in Table 2; of the
+post-quantum security categories in Table 1; of the definitions of
+acceptable, deprecated, disallowed and legacy use; and of the statement
+that quantum-vulnerable public-key cryptography is to be deprecated after
+2030 and disallowed after 2035.
+
+\item[National Institute of Standards and Technology]
+\emph{SP 800-57 Part 1 Rev. 5: Key Management}.
+\url{https://doi.org/10.6028/NIST.SP.800-57pt1r5}.
+\textbf{[primary document]} --- the security-strength categories and the
+key-management concepts referred to in
+Chapters~\ref{ch:quantum} and~\ref{ch:root}.
+
+\item[National Institute of Standards and Technology]
+\emph{SP 800-131A Rev. 3 (initial public draft)}.
+\url{https://doi.org/10.6028/NIST.SP.800-131Ar3.ipd}.
+\textbf{[primary document]} --- the transition tables for the classical
+algorithms.
+
+\item[National Institute of Standards and Technology]
+\emph{FIPS 197: Advanced Encryption Standard}, and \emph{FIPS 186-5:
+Digital Signature Standard}.
+\url{https://doi.org/10.6028/NIST.FIPS.197},
+\url{https://doi.org/10.6028/NIST.FIPS.186-5}.
+\textbf{[primary document]} --- the block cipher and the classical
+signature algorithms the design keeps as the second half of a composite.
+\end{description}
+
+\vspace{8pt}
+\noindent\textbf{B. The Internet standards.}\par
+\vspace{2pt}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,
+  labelsep=0pt,font=\sffamily\bfseries\small,itemsep=4pt]
+
+\item[Kwiatkowski, K., Kampanakis, P., Westerbaan, B., and Stebila, D.]
+\emph{Post-quantum hybrid ECDHE-MLKEM Key Agreement for TLSv1.3}. RFC~10024,
+August 2026. \textbf{[primary document]} --- the source of the
+\code{X25519MLKEM768} construction quoted in Chapter~\ref{ch:hybrid}: the
+shared secret as the concatenation of the ML-KEM secret and the X25519
+secret, 64 bytes in total; the ML-KEM secret first; the requirement that
+the all-zero shared secret check be performed; and the regulatory note on
+SP~800-56C and the order of the two secrets.
+
+\item[Stebila, D., Fluhrer, S., and Gueron, S.] \emph{Hybrid key exchange in
+TLS 1.3}. RFC~9954, July 2026. \textbf{[primary document]} --- the
+combiner design.
+
+\item[Van Leeuwen, T.] \emph{Terminology for Post-Quantum Cryptography}.
+RFC~9794. \textbf{[primary document]} --- the definitions of a
+cryptographic element combiner and of a PQ/T hybrid combiner used in
+Chapter~\ref{ch:hybrid}.
+
+\item[Barnett, C.] \emph{Edwards-Curve Digital Signature Algorithm
+(EdDSA)}. RFC~8032, 2017. \textbf{[primary document]} --- the Ed25519
+construction, the SHA-512 derivation, the clamped scalar and the 64-byte
+signature.
+
+\item[Langley, A., Hamburg, M., and Turner, S.] \emph{Elliptic Curves for
+Security}. RFC~7748, 2016. \textbf{[primary document]} --- the source of
+the X25519 ladder, the clamping, and \S6.1's statement that both parties
+may check whether the shared secret is the all-zero value and abort if so,
+with the explanation that the check results from a point of small order
+and the suggestion of ORing the bytes together.
+
+\item[Rescorla, E.] \emph{The Transport Layer Security (TLS) Protocol
+Version 1.3}. RFC~8446, 2018. \textbf{[primary document]} --- the
+transcript hash, the key schedule and the \code{CertificateVerify}
+structure that RSCP/1's signature frames follow.
+
+\item[Bhargavan, S., et al.] \emph{Internet X.509 Public Key Infrastructure
+--- Algorithm Identifiers for Module-Lattice-Based Digital Signature
+Algorithm (ML-DSA) in Internet X.509}. RFC~9881, October 2025.
+\textbf{[primary document]} --- the evidence that X.509 can now carry
+ML-DSA.
+
+\item[Ounsworth, M., Gray, J., Klau\ss ner, J., Pala, M., Fluhrer, S., and
+van de Geest, D.] \emph{Composite Module-Lattice-Based Digital Signature
+Algorithm (ML-DSA) for Internet X.509 Public Key Infrastructure}. RFC~10073,
+November 2026. \textbf{[primary document]} --- the composite form in
+X.509.
+
+\item[Barnett, C., and others] \emph{Composite ML-DSA for Use in the
+Cryptographic Message Syntax (CMS)}. RFC~10082, November 2026.
+\textbf{[primary document]} --- the composite form in CMS.
+
+\item[Laurie, B., Langley, A., and Kasper, E.] \emph{Certificate
+Transparency}. RFC~6962, 2013; and RFC~9162, \emph{Certificate
+Transparency Version 2.0}. \textbf{[primary document]} --- the Merkle
+tree, the inclusion witness and the append-only log that this design points
+to when a publicly verifiable anchor is wanted.
+
+\item[Brown, M.] \emph{Hybrid Public Key Encryption}. RFC~9180.
+\textbf{[primary document]} --- the single-mechanism construction that
+Chapter~\ref{ch:sealed} compares the sealed envelope against.
+
+\item[Gillmore, J.] \emph{PKCS\#11 URI Scheme}. RFC~7512.
+\textbf{[primary document]} --- the naming of objects in a token.
+
+\item[Smith, D., and others] \emph{Remote ATtestation procedureS (RATS)
+Architecture}. RFC~9334. \textbf{[primary document]} --- the attestation
+model this design declines to depend on.
+
+\item[Ledlie, M., and others] \emph{JSON Canonicalization Scheme (JCS)}.
+RFC~8785. \textbf{[primary document]} --- the canonical form this book's
+subset follows.
+\end{description}
+
+\vspace{8pt}
+\noindent\textbf{C. The agent-security literature.}\par
+\vspace{2pt}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,
+  labelsep=0pt,font=\sffamily\bfseries\small,itemsep=4pt]
+
+\item[Paul, R. K., and Nandy, S.] \emph{Beyond Single-Model Injection: A
+Threat Model and Defense Architecture for Prompt Injection in Multi-Agent
+Systems}. arXiv:2609.22949, 19 September 2026. \textbf{[record]} --- the
+source of the multi-agent measurements cited in
+Chapter~\ref{ch:intent}: 67 per cent of agents vulnerable to at least one
+scope violation despite prompt guardrails, and 43 per cent success for
+indirect injection through tool outputs.
+
+\item[Abdelnabi, S., and Bagdasarian, E.] \emph{MCP Tool Poisoning in
+Agentic AI Frameworks: A Cross-Framework Measurement Study}. Proceedings
+of the 19th ACM Workshop on Artificial Intelligence and Security, November
+2026. DOI \code{10.1145/3847352.3848107}. \textbf{[record]} --- the source
+of the 22.9 per cent aggregate attack success rate over a
+9,720-cell measurement matrix.
+
+\item[Shi, T., He, J., Wang, Z., Li, X., Wu, L., Guo, W., and Song, D.]
+\emph{Progent: Programmable Privilege Control for LLM Agents}.
+arXiv:2504.11703, 2025, revised 2026. \textbf{[record]} --- the source of
+the symbolic privilege rules with a shrink-only action space, and of the
+AgentDojo results: 39.9 per cent attack success reduced to about 1.0 per
+cent, 0.00 per cent with hand-written policies against 1.02 per cent with
+language-model-authored policies.
+
+\item[Debenedetti, E., et al.] \emph{Defeating Prompt Injections by
+Design}. arXiv:2503.18813, 2025. \textbf{[record]} --- the
+capability-separation argument.
+
+\item[Das, S.] \emph{Secure AI Execution-Finality for iOS, Android, and
+Cross-Platform AI Agents, Part 7: AI Tool Integrity, Semantic Target
+Correspondence, and Execution-Time Resource Identity}.
+\texttt{draft-das-agent-tool-integrity-00}, 26 October 2026.
+\textbf{[record]} --- the source of the effectuation-denial framing used in
+Chapter~\ref{ch:monitor}, and the source of the caveat that the work is an
+individual submission whose own test cases are marked as proposed and not
+executed.
+
+\item[Moore, C.] \emph{Context Manifests for the CIRIS Agent Trace}.
+\texttt{draft-moore-scitt-ciris-trace-context-00}.
+\textbf{[record]} --- the context-provenance direction, and the statement
+that a signed manifest is the agent's own account until checked against
+independently captured bytes.
+
+\item[\emph{Adaptive Evaluation of Out-of-Band Defenses Against Prompt
+Injection in LLM Agents}] arXiv:2606.26479. \textbf{[record]} --- the
+adaptive-attack result used in Chapter~\ref{ch:limits}.
+
+\item[\emph{AutoDojo: A Generative Benchmark for Evaluating Prompt
+Injection Defenses in LLM Agents}] arXiv:2606.15057. \textbf{[record]}.
+
+\item[Nandakumar, S., et al.] \emph{OAuth 2.0 Token Exchange with
+Actor-Bound Tokens}.
+\texttt{draft-nandakumar-oauth-actor-bound-token-exchange-00}.
+\textbf{[record]}.
+
+\item[Sharif, R.] \emph{Agent Public Key Infrastructure (APKI)}.
+\texttt{draft-sharif-apki-agent-pki-01}. \textbf{[record]}.
+
+\item[Uppalapati, N.] \emph{Post-Quantum Requirements for Software and AI
+Agent Identity}.
+\texttt{draft-uppalapati-wimse-pq-agent-identity-01}.
+\textbf{[record]}.
+
+\item[Fett, D., Campbell, B., Bradley, J., Lodderstedt, T., Jones, M., and
+Waite, D.] \emph{OAuth 2.0 Demonstrating Proof of Possession (DPoP)}.
+RFC~9449, September 2023. \textbf{[primary document]}.
+
+\item[Sheffer, Y., Mihalcea, I., Deshpande, Y., Fossati, T., and Reddy,
+T. K.] \emph{Using Attestation in Transport Layer Security (TLS) and
+Datagram Transport Layer Security (DTLS)}.
+\texttt{draft-fossati-seat-early-attestation-09}, 1 November 2026.
+\textbf{[record]}.
+
+\item[US Department of Commerce, National Institute of Standards and
+Technology] \emph{Request for Information Regarding Security
+Considerations for Artificial Intelligence Agents}. 91 FR 698, 8 January
+2026, docket NIST-2025-0035. \textbf{[primary document]} --- the
+regulatory frame, with 937 docket comments.
+
+\item[National Institute of Standards and Technology] \emph{Summary
+Analysis of Responses to the Request for Information Regarding Security
+Considerations for AI Agents}. NIST AI 800-5, 18 May 2026.
+\textbf{[record]} --- the consensus that model-level defences are
+insufficient and that a deterministic enforcement layer is required.
+
+\item[OWASP GenAI Security Project] \emph{Top 10 for Agentic Applications
+2026}, 9 December 2025. \textbf{[record]}.
+\end{description}
+
+\vspace{8pt}
+\noindent\textbf{D. The quantum-adversary estimates.}\par
+\vspace{2pt}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,
+  labelsep=0pt,font=\sffamily\bfseries\small,itemsep=4pt]
+
+\item[Gidney, C., and Eker\aa{}, M.] \emph{How to factor 2048 bit RSA
+integers in 8 hours using 20 million noisy qubits}. \emph{Quantum} 5,
+433, 2021; arXiv:1905.09749. \textbf{[record]}.
+
+\item[Gidney, C.] \emph{How to factor 2048 bit RSA integers with less than a
+million noisy qubits}. arXiv:2505.15917, 2025. \textbf{[record]}.
+
+\item[Webster, P., et al.] \emph{The Pinnacle Architecture: Reducing the
+cost of breaking RSA-2048 to 100,000 physical qubits using quantum LDPC
+codes}. arXiv:2602.11457, 2026. \textbf{[record]}.
+
+\item[Google Quantum AI and Collaborators] \emph{Quantum error correction
+below the surface code threshold}. \emph{Nature} 638, 920--926, 29 January
+2025. \textbf{[record]} --- the result establishing that the logical error
+rate falls as the code distance grows.
+\end{description}
+
+\vspace{8pt}
+\noindent\textbf{E. The system described here.}\par
+\vspace{2pt}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,
+  labelsep=0pt,font=\sffamily\bfseries\small,itemsep=4pt]
+
+\item[RootSmith] \url{\bookRepository}. \textbf{[source code]} --- the
+implementation of every format, protocol and policy described in
+Part~III, Part~IV and Part~V: the algorithm registry and the refusal to
+downgrade (\code{pqc.py}); the certificate format (\code{cert.py}); the
+intent record and its binds (\code{intent.py}); the monitor's grants,
+recomputation and shrink-only rule (\code{monitor.py}); the file backend
+and the custody interface (\code{keystore.py}); the RSCP/1 channel
+(\code{channel.py}); the sealed envelope and rewrapping (\code{sealed.py});
+the audit chain, Merkle root and seal (\code{audit.py}); the model-facing
+surface (\code{agent.py}); the canonicaliser (\code{canon.py}); and the
+seventy-one tests that hold the properties claimed in this book.
+\end{description}
+
+\vspace{10pt}
+\noindent\textbf{F. Deliberately not used.}\par
+\vspace{2pt}
+\noindent News coverage, vendor blog posts, ``best books'' lists and
+explainers were used to locate primary sources and never to support a
+technical claim. No vendor's performance figure, and no secondary
+compilation of logical-qubit counts, is used anywhere in this book.
+
+\clearpage
+
+% ---- Further Reading --------------------------------------------------------
+\chapter*{Further Reading}
+\addcontentsline{toc}{chapter}{Further Reading}
+\markboth{Further Reading}{Further Reading}
+\thispagestyle{plain}
+
+\noindent\small
+For the reader who wants to go further. Each item is listed with what it is
+for.
+
+\vspace{8pt}
+\noindent\textbf{If you want to implement the primitives.}\par
+\begin{itemize}
+\item FIPS 203, 204 and 205 --- the three standards, in the original. They
+are long, but the parameter tables, the security claims and the
+transformations are all there, and Part~II of this book is a reading guide
+rather than a substitute.
+\item RFC 10024 and RFC 9954 --- the hybrid, as it is deployed in TLS~1.3.
+The construction in Chapter~\ref{ch:hybrid} is this one.
+\end{itemize}
+
+\noindent\textbf{If you want to run the system.}\par
+\begin{itemize}
+\item The repository at \code{\bookRepository} --- the code, the tests, the
+threat model, the architecture note and the dependency ledger.
+\end{itemize}
+
+\noindent\textbf{If you want the agent-security evidence.}\par
+\begin{itemize}
+\item Progent, arXiv:2504.11703 --- the best published evidence for a
+symbolic privilege layer, and the source of the numbers in
+Chapter~\ref{ch:monitor}.
+\item \emph{Defeating Prompt Injections by Design}, arXiv:2503.18813 --- the
+capability-separation argument, which is the architecture this book
+implements.
+\item The cross-framework measurement of tool poisoning, DOI
+\code{10.1145/3847352.3848107} --- the measurement that establishes the
+scale of the problem the architecture is answering.
+\item NIST AI 800-5 and the RFI at 91 FR 698 --- the institutional
+position, and the docket where the disagreements are recorded.
+\end{itemize}
+
+\noindent\textbf{If you want the migration.}\par
+\begin{itemize}
+\item NIST IR 8547 --- the schedule, in the standard's own words, and the
+document to read first.
+\item RFC 9881 and RFC 10073 --- what X.509 can carry now.
+\item RFC 6962 and RFC 9162 --- Certificate Transparency, the append-only
+public log that already exists, for the case where your root has to be
+publicly verifiable.
+\end{itemize}
+
+\clearpage
+
+% ---- Index -------------------------------------------------------------------
+\printindex
+\clearpage
+
+% ---- Acknowledgments ---------------------------------------------------------
+\chapter*{Acknowledgments}
+\addcontentsline{toc}{chapter}{Acknowledgments}
+\markboth{Acknowledgments}{Acknowledgments}
+\thispagestyle{plain}
+
+This book describes a system that exists because a question was asked
+precisely: a way for anybody to secure their own data without depending on
+a corporation's permission, as an open-source project rather than a
+product.
+
+The standards on which it stands are the work of people whose names are not
+on the cover. The National Institute of Standards and Technology's
+post-quantum cryptography project, and the cryptographers who wrote FIPS
+203, FIPS 204 and FIPS 205 and then wrote IR 8547 to say what to do about
+them, did the hard part and gave it away. The Internet Engineering Task
+Force's TLS, LAMPS and Internet Security working groups did the same for
+the hybrid construction and for the certificates that carry it.
+
+The agent-security half of the book is built on published measurements, and
+the people who took them --- the cross-framework study of tool poisoning,
+the privilege-control work, the adaptive evaluations that showed what the
+defences do not achieve, and the standards-track authors writing up the
+gap between transport, authority and taint --- are the reason the argument
+in Chapter~\ref{ch:monitor} can be made quantitatively rather than
+rhetorically.
+
+One group deserves particular mention, because they are usually thanked and
+usually omitted: the people who read NIST's request for information on
+agent security and wrote back. NIST records 937 comments on that docket.
+Every organisation that wrote one was arguing that the boundary around an
+agent should be enforced rather than guessed at, and the volume of the
+response is itself evidence that the question is not settled.
+
+For the discipline of the method, the author is indebted to his own earlier
+books: \emph{Nobody Has Checked: A Critical Audit of the Closest Attempt at
+P vs NP} (DOI \code{10.5281/zenodo.24635047}), which established that a
+public artefact can be pinned, read and audited;
+\emph{The Quantum Ledger: What Fault Tolerance Actually Costs} (DOI
+\code{10.5281/zenodo.24659436}), which established that a headline number
+and its denominator are two different claims; and \emph{Two Motions of One
+Electron} (DOI \code{10.5281/zenodo.24642653}), which was an exercise in
+finding the exact place where a separation that everybody agreed on turns
+out to fail.
+
+\begin{seamnote}{A note on what is not here}
+No vendor's performance figure is used. No secondary compilation of
+quantum-hardware progress is used. Where a figure was recorded but the
+primary document was not read, this book says so and rests nothing on it.
+
+And one correction is worth recording in public, because it is the kind of
+thing that a document like this exists to catch: the system's own threat
+model stated that the channel had no forward secrecy and named an
+ephemeral Diffie--Hellman key as an unimplemented fix. It had been
+implemented since the first commit of the channel. The code was right and
+the document was wrong, and the document was corrected. It is in the
+repository's history, because that is where corrections belong.
+\end{seamnote}
+
+\clearpage
+
+% ---- About the Author --------------------------------------------------------
+\chapter*{About the Author}
+\addcontentsline{toc}{chapter}{About the Author}
+\markboth{About the Author}{About the Author}
+\thispagestyle{plain}
+
+Gerald Enrique Nelson Mc Kenzie is the author of \emph{Nobody Has Checked:
+A Critical Audit of the Closest Attempt at P vs NP} (DOI
+\code{10.5281/zenodo.24635047}), which audited a claimed proof of P versus
+NP by reading the paper, reading the Lean development, rebuilding it and
+re-running its checks, and reporting where the machine-checked apparatus
+stopped and the mathematics began.
+
+He is also the author of \emph{The Quantum Ledger: What Fault Tolerance
+Actually Costs} (DOI \code{10.5281/zenodo.24659436}), which measures the
+overhead arithmetic of fault tolerance against the logical-qubit records
+and shows what a headline number in that field does and does not license
+you to conclude; and of \emph{Two Motions of One Electron: Orbital Motion,
+Spin, and the Coupling That Built Spintronics} (DOI
+\code{10.5281/zenodo.24642653}), which develops the electron's two angular
+momenta from first principles and finds the exact seam where their
+separation fails.
+
+This book applies the same method to a subject where nobody claimed
+anything false. The mathematics of a lattice is not in dispute, and neither
+is the arithmetic of a hash chain. What is in dispute is what the claims
+mean, and the method for settling it --- pin the artefact, read the primary
+record, recompute, and say what survives --- was written for contested
+claims and works just as well on instruments.
+
+The author is not a cryptographer and does not claim to be one. The system
+described here has not been audited by anyone but its author, and the book
+says so on the page where the protocol is described rather than in a
+footnote. Where an argument depends on a specialist judgement, that
+dependence is named. And where the evidence supports a weaker claim than
+the one that would make a better book, the weaker claim is the one printed
+here.
+
+% ---- Colophon ----------------------------------------------------------------
+\chapter*{Colophon}
+\addcontentsline{toc}{chapter}{Colophon}
+\markboth{Colophon}{Colophon}
+\thispagestyle{plain}
+
+\noindent\textbf{Title}\quad \bookTitle: \bookSubtitle\par
+\vspace{6pt}
+\noindent\textbf{Author}\quad \bookAuthor\par
+\vspace{6pt}
+\noindent\textbf{Publisher}\quad \bookImprint\par
+\vspace{6pt}
+\noindent\textbf{Edition}\quad \bookEdition\par
+\vspace{6pt}
+\noindent\textbf{DOI}\quad \bookDOI\par
+\vspace{6pt}
+\noindent\textbf{Licence}\quad \bookLicense\par
+\vspace{6pt}
+\noindent\textbf{Extent}\quad \bookPages\ pages, with full-bleed front and back
+covers; \bookWords\ words.\par
+\vspace{6pt}
+\noindent\textbf{Source repository}\quad \texttt{\bookRepository}\par
+\vspace{6pt}
+\noindent\textbf{Subject headings}\quad Computer security; Cryptography;
+Public key cryptography; Post-quantum cryptography; Trust management;
+AI agents -- Security; Key management; Hardware security modules;
+Audit trails.\par
+\vspace{6pt}
+\noindent\textbf{Errata}\quad No errata have been recorded for this edition.
+The standards quoted in Part~II are as published on 13 August 2024 and
+27 October 2026 and are cited by document number; the behaviour of the
+software described in Parts~III to~V is as at the commit published in the
+source repository. One correction was made in preparation: the project's
+own threat model had stated that the channel lacked forward secrecy and
+named an unimplemented fix, when the channel had generated ephemeral
+agreement keys since its first commit. The correction is recorded in the
+repository's history.\par
+\vspace{14pt}
+\noindent\rule{\textwidth}{0.4pt}\par
+\vspace{10pt}
+\noindent\textbf{Signed}\quad \bookAuthor\par
+\vspace{4pt}
+\noindent\textbf{\bookImprint}\par
+\vspace{4pt}
+\noindent\textbf{30 November 2026}\par

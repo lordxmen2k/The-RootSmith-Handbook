@@ -1,0 +1,229 @@
+% =====================================================================
+%  Chapter 12 — Three Keys at Rest
+% =====================================================================
+\chapter{Three Keys at Rest}
+\label{ch:sealed}
+
+\section{The shape of the problem}
+
+A stored file is protected by a key that has to live somewhere, and the key
+that protects the file is usually the key that a compromise finds. This is
+the oldest problem in the subject, and the usual answer --- one key, derived
+from a password or from a key-derivation function --- trades a different
+problem for it: now the compromise of one file is the compromise of every
+file that shares the key.
+
+The design here uses three keys, and the reason for three rather than one or
+two is not a preference. It is a consequence of what a key encapsulation\idx{Key encapsulation mechanism}
+mechanism is.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/fig_sealed.pdf}
+\caption{Three keys. The data key encrypts the payload; the key-encryption
+key wraps the data key; the key-encryption key comes from an ML-KEM\idx{ML-KEM} shared
+secret. The middle layer is what makes rewrapping possible.}
+\label{fig:sealed}
+\end{figure}
+
+\section{Why a KEM cannot wrap a key}
+
+ML-KEM is a key encapsulation mechanism, not a public-key encryption scheme.
+When Alice encapsulates to Bob's public key, the operation produces a fresh
+random shared secret and a ciphertext. It does not encrypt anything Alice
+supplies. There is no input to it except a public key.
+
+This is not an implementation detail; it is what the primitive is. To wrap a
+data key that already exists, something has to encrypt it under a secret
+only Bob can derive, and a KEM cannot do that directly.
+
+So the data key is wrapped under a symmetric key-encryption key, and that
+key-encryption key is derived from the KEM's shared secret:
+
+\begin{equation}
+\mathrm{KEK} = \operatorname{HKDF\idx{Key derivation function}}\bigl(K_{\text{KEM}} \,\|\, \mathrm{aad},\
+  \texttt{rootsmith-wrap/1},\ 32\bigr),
+\end{equation}
+
+where $K_{\text{KEM}}$ is the ML-KEM shared secret and the additional data
+is the associated data supplied by the caller, or 32 zero bytes when none
+is. The data key is then encrypted under the KEK with AES-256-GCM\idx{AES-256-GCM}, using
+the same additional data.
+
+The result is the three-key structure: a random data key encrypts the
+payload, a key-encryption key wraps the data key, and the key-encryption
+key is derived from a KEM shared secret.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.1in}p{1.25in}X@{}}
+\toprule
+\textbf{Envelope field} & \textbf{Length} & \textbf{What it is} \\
+\midrule
+\texttt{format} & --- & The marker \texttt{rootsmith-sealed/2} \\
+\texttt{kem\_alg} & --- & Which ML-KEM parameter set was used \\
+\texttt{cipher} & --- & The marker \texttt{AES-256-GCM} \\
+\texttt{kem\_\allowbreak ciphertext} & 1088 B & The encapsulation to the recipient's
+long-term public key \\
+\texttt{wrap\_nonce} & 12 B & The nonce for wrapping the data key \\
+\texttt{wrapped\_key} & 48 B & The encrypted data key \\
+\texttt{nonce} & 12 B & The nonce for the payload \\
+\texttt{ciphertext} & --- & The encrypted payload \\
+\texttt{aad} & --- & The additional data, carried so that opening it does
+not depend on the caller's memory \\
+\bottomrule
+\end{tabularx}
+\caption{The sealed envelope. What is stored on disk is the KEM
+ciphertext, the wrapped data key and the payload ciphertext. The data key
+itself exists only in memory, while the payload is being read or written.}
+\label{tab:envelope}
+\end{table}
+
+Note what is \emph{not} in the envelope: the recipient's private key, the
+KEK, and the data key in the clear. The envelope plus the recipient's
+long-term ML-KEM private key is enough to open the payload, and nothing
+else is.
+
+\section{Opening it}
+
+To open an envelope, the holder of the recipient's ML-KEM private key
+decapsulates the KEM ciphertext, derives the KEK from the shared secret and
+the additional data, unwraps the data key, and decrypts the payload.
+
+The two failure modes are distinguished by the error, and the distinction
+matters for diagnosis. If the data key cannot be unwrapped, the envelope
+was modified or the wrong recipient key was used. If the data key unwraps
+but the payload does not decrypt, the envelope was modified. The first
+check is on the wrapper; the second is on the payload.
+
+The additional data is bound into both encryptions, so an envelope cannot be
+re-pointed at a different context --- the patient record, the account, the
+matter --- by editing the file, because the associated data would no longer
+match.
+
+\section{Rewrapping without re-encrypting}
+
+This is the operational payoff, and it is the reason for the middle layer.
+
+When the wrapping key has to change --- a recipient leaves, a policy
+changes, a migration to a different post-quantum\idx{Post-quantum cryptography} algorithm happens --- the
+payload does not have to be decrypted and re-encrypted. The old wrapper is
+opened once, the data key is re-wrapped under a new KEM shared secret, and
+the payload ciphertext is written back byte for byte.
+
+\begin{seamnote}{Why this matters at the scale people actually care about}
+Consider an archive of a hundred terabytes of medical images. Re-encrypting
+means decrypting and encrypting a hundred terabytes, which on commodity
+hardware is a matter of days, during which the data is in the clear twice.
+Rewrapping means opening one 48-byte object and writing it back.
+
+The test suite asserts that the payload ciphertext is unchanged after a
+rewrap, byte for byte, because that is the property the whole design
+depends on and it is the property that a refactor can silently break.
+\end{seamnote}
+
+There is a second reason the three-key structure is worth its complexity,
+and it is about what a rewrap \emph{cannot} do.
+
+Because the data key is random and independent of the KEM secret, a
+recipient who leaves can be removed from the access path without ever
+holding the data key itself. The rewrap produces a new wrapper under a new
+recipient's key; the old wrapper is discarded; the payload never moves.
+
+\section{What this does not give you}
+
+Here is the limitation, and it is the one that a reader of a
+post-quantum-security book is most entitled to expect.
+
+\textbf{Sealed data has no forward secrecy\idx{Forward secrecy}.} A sealed file is wrapped to a
+long-term recipient key. That is precisely what makes rewrapping possible
+without touching the payload, and it means that a later compromise of the
+recipient's ML-KEM private key opens every file ever sealed to it. The
+envelope holds no ephemeral material that a captured value would have to
+match, and there is nothing to capture: the encapsulation is to a key that
+does not change.
+
+The contrast with the channel is exact and worth stating in one line:
+\emph{the channel's agreement keys are ephemeral and therefore give forward
+secrecy; the sealed envelope's key is long-term and therefore cannot.}
+
+\begin{deeper}{Why the trade-off is the right way round}
+The alternative designs all fail in one direction or the other.
+
+\textbf{One key, derived from a password.} No forward secrecy, no
+revocation\idx{Revocation} without re-encrypting everything, and a shared secret between the
+holder and whoever holds the password.
+
+\textbf{Seal to an ephemeral recipient key.} Now there is forward secrecy,
+but the recipient cannot open the file later --- not next year, not after
+they have lost the device, not if the key was generated in a session that
+has since closed. Archival data must be readable after the fact.
+
+\textbf{Hybrid: seal to a long-term key, and additionally keep an ephemeral
+copy for a window.} This is what a careful deployment does, and it is
+strictly more machinery than most people need. The window has to be short
+enough that the ephemeral copy is not worth attacking and long enough that
+the data is still useful.
+
+The design in this book takes the long-term option and says so plainly,
+because the use case --- records that must be readable in five years, by
+somebody who has not met the author --- is the common case. An organisation
+that needs a short confidentiality window against a future adversary with
+the keys has a different design, and it should say so in its threat model
+rather than discover it later.
+\end{deeper}
+
+\section{How this compares with HPKE}
+
+The obvious question is why not use HPKE, which is the IETF's hybrid\idx{Hybrid key exchange} public
+key encryption and which does exactly this job.
+
+RFC~9180 defines HPKE, and it is a good construction. It is also a single
+mechanism with a single key-encryption key derived from the KEM secret,
+which is the two-key structure --- and the two-key structure cannot rewrap
+a data key without re-encrypting the payload, because the payload is
+encrypted directly under the KEM-derived key.
+
+HPKE is the right answer for encrypting a message to a recipient. This
+design's envelope is the right answer for a \emph{file} that must be
+rewrapped, rotated and re-issued without being read.
+
+The two are not in competition. HPKE would be a perfectly good way to
+protect the intent record\idx{Intent record} on the wire, if the intent record needed
+confidentiality as well as authenticity --- which it does not, because the
+request bytes it commits to are bytes the peer is about to receive.
+
+\begin{keytakeaways}
+\item Three keys, not one: a random data key encrypts the payload, a
+key-encryption key wraps the data key, and the key-encryption key comes
+from an ML-KEM shared secret. A KEM cannot encrypt an existing secret, so
+the middle layer is not optional.
+\item The envelope holds the KEM ciphertext, the wrapped data key and the
+payload. The data key exists only in memory.
+\item Rewrapping rotates the wrapper without touching the payload, which
+is the difference between minutes and days on a large archive.
+\item Sealed data has no forward secrecy, because the recipient's key is
+long-term by design. The channel's agreement keys are ephemeral, and
+therefore do give it.
+\item HPKE is the right tool for encrypting a message to a recipient; this
+envelope is the right tool for a file that must be rotated without being
+read.
+\end{keytakeaways}
+
+\begin{commonmyths}
+\item \textbf{``Post-quantum encryption at rest means the data survives a
+quantum adversary.''} It means the key agreement that protects the wrapping
+key survives. The wrapping key is still long-term, and a later compromise
+of the recipient's private key opens everything sealed to it.
+\item \textbf{``You could just encrypt the file directly with the KEM
+secret.''} The KEM secret is not available at encryption time --- it exists
+only after decapsulation, on the recipient's side. That is the entire
+reason there is a data key.
+\item \textbf{``Rewrapping is just decrypting and encrypting again.''} If
+that is what your implementation does, the data key is not independent of
+the KEM secret and you have built the two-key structure with extra steps.
+\item \textbf{``The additional data is optional decoration.''} It binds the
+envelope to a context. Without it, an envelope can be moved from one
+patient to another by editing the file, and the AEAD will verify happily.
+\end{commonmyths}
