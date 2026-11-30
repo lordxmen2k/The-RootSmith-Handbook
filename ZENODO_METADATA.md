@@ -50,6 +50,37 @@ The software is **open source and published with the book**: two dependencies, n
 
 ## Keywords
 
+### The twenty search terms
+
+**Ten generic** — what a reader who does not know this book would type:
+
+1. post-quantum cryptography
+2. quantum-safe encryption
+3. quantum computing
+4. network security
+5. public key infrastructure
+6. certificate authority
+7. key management
+8. AI agent security
+9. prompt injection
+10. data privacy
+
+**Ten specific** — the vocabulary of this project, which nothing else in the
+index carries:
+
+1. RootSmith
+2. RSCP/1 protocol
+3. ML-KEM-768
+4. ML-DSA-65
+5. SLH-DSA
+6. hybrid key exchange RFC 10024
+7. reference monitor for AI agents
+8. forward secrecy channel
+9. trust anchor forgery
+10. sealed envelope rewrapping
+
+### The full keyword field
+
 post-quantum cryptography; ML-KEM; ML-DSA; SLH-DSA; X25519; Ed25519; hybrid key exchange; trust anchor; root of trust; certificate authority; self-hosted security; reference monitor; AI agent security; prompt injection; key custody; hardware security module; PKCS#11; certificate transparency; audit log; RFC 10024; FIPS 203; FIPS 204; FIPS 205
 
 ## Related identifiers
