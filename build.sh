@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build "The Denominator" to PDF.
+# Build "The RootSmith Handbook" to PDF.
 # Usage: ./build.sh
 set +e
 cd "$(dirname "$0")"
@@ -78,6 +78,6 @@ if [ "$FINAL" != "$PAGES" ]; then
   exit 1
 fi
 cd ..
-cp "$SRC/main.pdf" "$OUT/The-Denominator.pdf"
+cp "$SRC/main.pdf" "$OUT/The-RootSmith-Handbook.pdf"
 echo "PAGES=$PAGES (of $TOTAL including covers)  WORDS=$WORDS"
-pdfinfo "$OUT/The-Denominator.pdf" | head -12
+pdfinfo "$OUT/The-RootSmith-Handbook.pdf" | head -12

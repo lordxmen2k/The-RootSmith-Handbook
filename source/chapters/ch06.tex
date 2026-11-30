@@ -6,14 +6,14 @@
 
 \section{What a combiner does}
 
-A combiner takes two secrets and produces one. That is all it does, and the
+A combiner\idx{Combiner, hybrid} takes two secrets and produces one. That is all it does, and the
 whole design question is which combiner, and whether the result is a secret
 at all.
 
 The terminology was standardised recently: RFC~9794, \emph{Terminology for
 Post-Quantum Cryptography}, distinguishes a \emph{cryptographic element
-combiner}, which might be concatenation, from a \emph{PQ/T hybrid combiner},
-which is the specific construction that combines a post-quantum and a
+combiner}, which might be concatenation, from a \emph{PQ/T hybrid\idx{Hybrid key exchange} combiner},
+which is the specific construction that combines a post-quantum\idx{Post-quantum cryptography} and a
 traditional scheme into one that is secure as long as \emph{at least one} of
 the two is secure.
 
@@ -24,7 +24,7 @@ implementations are not equally good.
 result is secure if either input is secure and the inputs are
 independent --- because an adversary who recovers one input still does not
 know the other, and the combined key requires both. This is the construction
-RFC~10024 uses for TLS~1.3, and it is the one this book uses.
+RFC~10024\idx{RFC 10024} uses for TLS~1.3, and it is the one this book uses.
 
 \textbf{XOR} takes both secrets and exclusive-ors them. This is the
 construction used in some hybrid signature schemes, and it is the one that
@@ -32,7 +32,7 @@ is dangerous. If the adversary can obtain the value of the combined output
 for one message --- which is what a signature scheme does, since the
 signature is checked against the combined value --- and can also learn one of
 the two inputs, then the other is simply the XOR of the two. For a
-post-quantum signature, the classical half is recovered immediately, and the
+post-quantum signature, the classical half\idx{Classical half} is recovered immediately, and the
 whole point of the composite was that the classical half would be the part
 that breaks first.
 
@@ -49,7 +49,7 @@ separate problem from recovering it from the secret.
 For a \emph{key establishment} hybrid, the situation is different, because
 the combined value is never published --- it becomes a key. Both concatenation
 and XOR are acceptable there. The distinction matters, and it is why a
-composite signature and a hybrid key exchange are not the same object even
+composite signature\idx{Composite signature} and a hybrid key exchange are not the same object even
 though both are called hybrids.
 \end{deeper}
 
@@ -61,7 +61,7 @@ to read in one sitting. It defines three groups, and the one that matters
 here is the first.
 
 For \code{X25519MLKEM768}, the key exchange value carries the client's
-ML-KEM-768 public key and the client's X25519 public key. The server
+ML-KEM\idx{ML-KEM}-768 public key and the client's X25519\idx{Diffie-Hellman, X25519} public key. The server
 encapsulates to the ML-KEM key and performs the X25519 exchange. The shared
 secret is then, exactly:
 
@@ -72,14 +72,14 @@ secret. The shared secret is 64 bytes (32 bytes for each part).''
 
 Note the order. For this group the post-quantum secret comes first, and
 RFC~10024 explains why in its regulatory context: NIST SP 800-56C approves
-HKDF with two distinct shared secrets on the condition that the first is
+HKDF\idx{Key derivation function} with two distinct shared secrets on the condition that the first is
 computed by a FIPS-approved key-establishment scheme. Putting ML-KEM first
 in \code{X25519MLKEM768} means the certified implementation is the one the
 standard requires, which is the whole reason that group is named the way it
 is.
 
 The standard also requires, for every group, that both parties process the
-classical half with all the validity checks, \emph{including the all-zero
+classical half with all the validity checks, \emph{including the all-zero\idx{All-zero shared secret}
 shared secret check for X25519}, and abort with an \code{illegal\_parameter}
 alert if it fails. The check that Chapter~\ref{ch:classical} described is not
 optional in the deployed hybrid.
@@ -89,7 +89,7 @@ optional in the deployed hybrid.
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l X@{}}
+\begin{tabularx}{\textwidth}{@{}X X@{}}
 \toprule
 \textbf{The hybrid guarantees} & \textbf{The hybrid does not guarantee} \\
 \midrule
@@ -150,13 +150,13 @@ matching the standard means that a reader who knows the standard can check
 the implementation against it.
 
 \textbf{The salt.} The shared secret is not used directly as a key. It is
-expanded with HKDF-SHA-256, and the salt is the transcript hash --- the
+expanded with HKDF-SHA-256, and the salt is the transcript\idx{Transcript} hash --- the
 running digest of everything exchanged so far. The session keys are then
 labelled by direction: one for client-to-server, one for server-to-client,
 each derived with a distinct label.
 
 There is a reason the salt is the transcript rather than something else.
-The transcript contains both peers' ephemeral public keys. RFC~7748 §6.1
+The transcript contains both peers' ephemeral public keys. RFC~7748\idx{RFC 7748} §6.1
 notes, in the context of the low-order-point attack, that the key derivation
 may include $K$, $K_A$ and $K_B$; mixing the public keys into the derivation
 means that an attacker who forces one side's classical half to a known value

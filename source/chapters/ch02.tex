@@ -12,13 +12,13 @@ different events.
 
 The first is a change in what can be computed. A large enough fault-tolerant
 quantum computer can factor integers and compute discrete logarithms in
-polynomial time, by Shor's algorithm, and that breaks every public-key scheme
+polynomial time, by Shor\idx{Shor's algorithm}'s algorithm, and that breaks every public-key scheme
 built on those problems: RSA, finite-field Diffie--Hellman, and elliptic-curve
 Diffie--Hellman. It also breaks the signature schemes built on them, which
 means it breaks not just the confidentiality of your data but the authenticity
 of everything you have ever signed with that key.
 
-The second is a change in how much work a brute-force search costs. Grover's
+The second is a change in how much work a brute-force search costs. Grover\idx{Randomised algorithm}'s
 algorithm searches an unstructured space of size $N$ in about $\sqrt{N}$
 queries, so a $256$-bit key search becomes a $128$-bit search. This is real
 and it is not catastrophic. AES-256 retains roughly $128$ bits of security
@@ -97,12 +97,12 @@ On 13 August 2024 the National Institute of Standards and Technology
 published three standards:
 
 \begin{itemize}
-\item \textbf{FIPS 203}, the Module-Lattice-Based Key-Encapsulation Mechanism
-Standard, defining ML-KEM. This is the key-agreement replacement.
-\item \textbf{FIPS 204}, the Module-Lattice-Based Digital Signature Standard,
-defining ML-DSA. This is the signature replacement that also performs well.
-\item \textbf{FIPS 205}, the Stateless Hash-Based Digital Signature Standard,
-defining SLH-DSA. This is the signature replacement whose security does not
+\item \textbf{FIPS 203\idx{FIPS 203}}, the Module-Lattice-Based Key-Encapsulation Mechanism
+Standard, defining ML-KEM\idx{ML-KEM}. This is the key-agreement replacement.
+\item \textbf{FIPS 204\idx{FIPS 204}}, the Module-Lattice-Based Digital Signature Standard,
+defining ML-DSA\idx{ML-DSA}. This is the signature replacement that also performs well.
+\item \textbf{FIPS 205\idx{FIPS 205}}, the Stateless Hash-Based Digital Signature Standard,
+defining SLH-DSA\idx{SLH-DSA}. This is the signature replacement whose security does not
 rest on a conjecture about algebra.
 \end{itemize}
 
@@ -119,7 +119,7 @@ decade.
 
 \section{The transition instruction}
 
-On 27 October 2026 NIST published IR~8547, \emph{Transition to Post-Quantum
+On 27 October 2026 NIST published IR~8547\idx{NIST IR 8547}, \emph{Transition to Post-Quantum
 Cryptography Standards}, which is the document that turns the standards into a
 schedule. Its content matters more to an implementer than any of the
 predecessor documents, because it states in terms what happens to the
@@ -127,7 +127,7 @@ algorithms you are running now.
 
 The schedule has two clocks. National Security Memorandum~10 establishes 2035
 as the target for completing the transition, and Executive Order~14412 with
-OMB Memorandum~M-26-15 direct federal agencies to adopt post-quantum
+OMB Memorandum~M-26-15 direct federal agencies to adopt post-quantum\idx{Post-quantum cryptography}
 cryptography for key establishment by 31 December 2030 and for digital
 signatures by 31 December 2031. And NIST's own intention for its standards is
 now stated: quantum-vulnerable public-key cryptography is to be
@@ -138,7 +138,7 @@ The three families this affects are exactly the three in FIPS~186:
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\begin{tabularx}{\textwidth}{@{}p{1.05in}p{1.0in}p{1.15in}X@{}}
 \toprule
 \textbf{Family} & \textbf{Deprecated} & \textbf{Disallowed} & \textbf{What replaces it} \\
 \midrule
@@ -220,7 +220,7 @@ The second asymmetry is about the root. A leaf certificate is issued by a
 certificate authority that can reissue it; the compromise of a leaf is a
 nuisance. The compromise of a \emph{root} is total and permanent, because
 every certificate under it was signed by a key that the adversary now holds.
-That is the reason the anchor in this design is signed with SLH-DSA and the
+That is the reason the anchor\idx{Anchor, trust} in this design is signed with SLH-DSA and the
 leaves are not, and the reason Chapter~\ref{ch:root} treats the root as a
 different kind of object from everything else in the system.
 
@@ -253,8 +253,8 @@ systems that will not be migrated on time.
 
 \textbf{Data that must survive longer than the migration needs the
 conservative algorithm now.} The seal on an audit log, the signature on a
-root certificate, the signature on a long-term medical record: these are the
-cases where the lattice signature's conjectural basis is not good enough,
+root certificate\idx{Root certificate}, the signature on a long-term medical record: these are the
+cases where the lattice\idx{Lattice, module} signature's conjectural basis is not good enough,
 because the cost of being wrong is paid decades later. These are also, not
 coincidentally, the smallest number of signatures in any realistic system,
 which is why the conservative choice is cheap.
@@ -268,7 +268,7 @@ second copy you keep because you thought you might need it.
 \begin{keytakeaways}
 \item Two mechanisms are exposed: key agreement and signatures. Symmetric
 encryption is not, and Grover leaves AES-256 with about $128$ bits.
-\item The estimates of when a cryptographically relevant quantum computer
+\item The estimates of when a cryptographically relevant quantum computer\idx{CRQC}
 arrives have moved by orders of magnitude in five years, because the
 accounting improved, not because the machines did. Plan for the trend, not
 for a date.

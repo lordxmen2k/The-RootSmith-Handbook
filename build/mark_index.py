@@ -5,127 +5,178 @@ One mark per term per chapter: the first occurrence of the term in each
 chapter file gets an \\idx{entry} immediately after it, which is the house
 convention (the mark prints nothing in the text and records the page).
 
-Idempotent: a term already marked in a file is skipped.
+The script is idempotent and safe to re-run: it removes every mark it has
+placed before it places any, so a mark can never end up nested inside
+another one. A nested \\index is a runaway recursion, and it is the kind of
+defect that a build error points at without explaining.
+
+Marks are not placed inside a \\\\label, \\\\caption, heading or \\\\item
+argument, because those are written to an auxiliary file and read back,
+and an \\index in that position expands again on the next run.
+
+Usage: python3 build/mark_index.py
 """
-import re
 import glob
+import os
+import re
 import sys
 
 # (index entry, regex)
 TERMS = [
-    ("Ancilla qubit", r"ancilla"),
-    ("Autonomous error correction", r"autonomous (?:quantum )?error correction|autonomous QEC"),
-    ("Bell state", r"Bell-like state|Bell state"),
-    ("Bosonic code", r"bosonic code"),
-    ("Break-even", r"break-even"),
-    ("Cat code", r"cat code"),
-    ("Colour code", r"colour code|color code"),
-    ("Connectedness, all-to-all", r"all-to-all"),
-    ("Correlated error", r"correlated error"),
-    ("Crosstalk", r"crosstalk"),
-    ("Cycle time", r"cycle time"),
-    ("DARPA", r"DARPA"),
-    ("Decoder", r"decoder"),
-    ("Decoding latency", r"decoder latency|decoding latency"),
-    ("Dennis, Kitaev, Landahl and Preskill", r"Dennis, Kitaev, Landahl"),
-    ("Detection event", r"detection event"),
-    ("Distance, code", r"code distance|distance-\d|distance \$d\$"),
-    ("Encoding rate", r"encoding rate"),
-    ("Error budget", r"error budget"),
-    ("Fault tolerance", r"fault[- ]tolerant|fault tolerance"),
-    ("Fowler, Mariantoni, Martinis and Cleland", r"Fowler, Mariantoni"),
-    ("GKP code", r"GKP"),
-    ("Google Quantum AI", r"Google Quantum AI"),
-    ("Gross code", r"Gross code"),
-    ("Helios", r"Helios"),
-    ("IBM", r"IBM"),
-    ("Leakage", r"leakage"),
-    ("Leakage reduction unit", r"leakage reduction|LRU"),
-    ("Logical error rate", r"logical error rate|LER"),
-    ("Logical gate", r"logical gate|logical two-qubit Clifford"),
-    ("Magic state", r"magic state"),
-    ("Measurement, non-destructive", r"non-destructive"),
-    ("Minimum-weight perfect matching", r"minimum-weight perfect matching|matching"),
-    ("Neutral atom", r"neutral atom|neutral-atom"),
-    ("Pauli error", r"Pauli error"),
-    ("Physical error rate", r"physical error rate"),
-    ("qLDPC code", r"qLDPC"),
-    ("Quantum Benchmarking Initiative", r"Quantum Benchmarking Initiative|QBI"),
-    ("Quantinuum", r"Quantinuum"),
-    ("Repetition code", r"repetition code"),
-    ("Shor code", r"Shor nine-qubit|Shor code"),
-    ("Stabiliser", r"stabiliser"),
-    ("Surface code", r"surface code"),
-    ("Syndrome", r"syndrome"),
-    ("Suppression factor", r"suppression factor"),
-    ("Threshold", r"threshold"),
-    ("Transversal gate", r"transversal"),
-    ("Trapped ion", r"trapped[- ]ion|trapped ion"),
-    ("Tesseract decoder", r"Tesseract"),
-    ("Frontier decoder", r"Frontier"),
-    ("Round-token transformer", r"round-token transformer"),
-    ("Convolutional neural network decoder", r"convolutional neural network"),
-    ("Utilities, of a code", r"utility-scale|utility"),
-    ("Willow", r"Willow"),
-    ("Bluvstein and colleagues", r"Bluvstein"),
-    ("Xu and colleagues", r"Xu and colleagues"),
-    ("Li and colleagues", r"Li and colleagues"),
-    ("Ni and colleagues", r"Ni and colleagues"),
-    ("Scaling law", r"scaling law"),
-    ("Distillation", r"distillation"),
-    ("Encoding, of a logical qubit", r"encodes? \?textit"),
-    ("Ancilla measurement", r"syndrome extraction"),
-    ("Cycle, of error correction", r"cycle of error correction"),
+    ("AgentDojo", r"AgentDojo"),
+    ("AES-256-GCM", r"AES-256-GCM"),
+    ("All-zero shared secret", r"all-zero"),
+    ("Anchor, trust", r"trust anchor|the anchor"),
+    ("Attestation, remote", r"remote attestation|attestation service"),
+    ("Certificate authority", r"certificate authorit"),
+    ("Certificate Transparency", r"Certificate Transparency"),
+    ("Channel, RSCP/1", r"RSCP/1"),
+    ("Classical half", r"classical half"),
+    ("Combiner, hybrid", r"combiner"),
+    ("Composite signature", r"composite signature|composite cert"),
+    ("Context digests", r"context digest"),
+    ("CRQC", r"CRQC|cryptographically relevant quantum computer"),
+    ("Cryptoperiod", r"validity window|cryptoperiod"),
+    ("Diffie-Hellman, X25519", r"X25519"),
+    ("Ed25519", r"Ed25519"),
+    ("Effectuation denial", r"effectuation"),
+    ("Expiry", r"expiry|expire"),
+    ("FIPS 203", r"FIPS~? ?203"),
+    ("FIPS 204", r"FIPS~? ?204"),
+    ("FIPS 205", r"FIPS~? ?205"),
+    ("Forward secrecy", r"forward secrecy"),
+    ("Grant, policy", r"grant"),
+    ("Hardware security module", r"HSM|hardware security module"),
+    ("Hybrid key exchange", r"hybrid"),
+    ("Implicit rejection", r"implicit rejection|implicit reject"),
+    ("Inclusion witness", r"inclusion witness|witness"),
+    ("Intent record", r"intent record"),
+    ("Key derivation function", r"HKDF|key derivation"),
+    ("Key encapsulation mechanism", r"key encapsulation"),
+    ("KeyCustody", r"KeyCustody"),
+    ("Keystore", r"keystore"),
+    ("Lattice, module", r"module lattice|lattices?\b"),
+    ("Learning with errors", r"learning with errors"),
+    ("Merkle root", r"Merkle root|merkle root"),
+    ("ML-DSA", r"ML-DSA"),
+    ("ML-KEM", r"ML-KEM"),
+    ("Monitor, reference", r"reference monitor|monitor disposes|monitor decides"),
+    ("NIST IR 8547", r"IR~?8547"),
+    ("PKCS number 11", r"PKCS"),
+    ("Post-quantum cryptography", r"post-quantum"),
+    ("Prompt injection", r"prompt injection|injection"),
+    ("Progent", r"Progent"),
+    ("Quantum computer, cryptographically relevant", r"quantum comput"),
+    ("Randomised algorithm", r"Grover"),
+    ("Revocation", r"revocation|revoke"),
+    ("Root certificate", r"root certificate"),
+    ("RFC 10024", r"RFC~?10024"),
+    ("RFC 7748", r"RFC~?7748"),
+    ("RFC 8785", r"RFC~?8785"),
+    ("Shor's algorithm", r"Shor"),
+    ("SLH-DSA", r"SLH-DSA"),
+    ("Shrink-only rule", r"shrink-only|may only shrink|no wider"),
+    ("Taint", r"taint"),
+    ("Transcript", r"transcript"),
+    ("Trust domain", r"trust domain"),
+    ("Untrusted context", r"untrusted"),
+    ("WOTS plus", r"WOTS\+"),
 ]
 
-SKIP = re.compile(r"\\(code|texttt|path|label|ref|cite|idx)\{")
-HEADING = re.compile(r"\\(?:sub)*section\{|\\chapter\{|\\caption\{|\\title\{")
+# A mark may not be placed inside one of these: the argument is written to
+# an auxiliary file and read back, and an index command there expands
+# again on the next run.
+BLOCKED = re.compile(
+    r"\\(label|caption|texttt|code|chapter|section|subsection|part|title|ref|eqref|pageref)\{"
+    r"|\\item\[")
+MARK = re.compile(r"\\idx\{[^{}]*\}")
+VERB_START = re.compile(r"\\begin\{(codeblock|verbatim|leanquote)\}")
+VERB_END = re.compile(r"\\end\{(codeblock|verbatim|leanquote)\}")
+TABLE_START = re.compile(r"\\begin\{table\*?\}")
+TABLE_END = re.compile(r"\\end\{table\*?\}")
 
 
-def mark_file(path):
-    src = open(path, encoding="utf-8").read()
-    out = src
-    added = 0
-    for entry, pattern in TERMS:
-        if ("\\idx{%s}" % entry) in out:
-            continue
-        rx = re.compile(pattern)
-        pos = 0
-        while True:
-            m = rx.search(out, pos)
-            if not m:
-                break
-            line_start = out.rfind("\n", 0, m.start()) + 1
-            if HEADING.search(out[line_start:m.start()]):
-                pos = m.end()
-                continue
-            prefix = out[max(0, m.start() - 40):m.start()]
-            if SKIP.search(prefix) and not prefix.rstrip().endswith("\\"):
-                pos = m.end()
-                continue
-            out = out[:m.end()] + "\\idx{%s}" % entry + out[m.end():]
-            added += 1
-            pos = m.end() + len("\\idx{%s}" % entry)
-            break
-    if added:
-        open(path, "w", encoding="utf-8").write(out)
-    return added
+def _bounded(pattern):
+    """Give every alternative of a pattern word boundaries.
+
+    Without them a mark can land in the middle of a word, which reads as
+    a typo and, worse, splits the word across the mark.
+    """
+    out = []
+    for part in pattern.split("|"):
+        if part.startswith("\b") or part.endswith("\b"):
+            out.append(part)
+        else:
+            out.append(r"\b%s\b" % part)
+    return "|".join(out)
+
+
+def strip_marks(text):
+    """Remove every mark, including a mark nested inside another."""
+    previous = None
+    while previous != text:
+        previous = text
+        text = MARK.sub("", text)
+    return text
 
 
 def main():
-    dry = "--dry" in sys.argv
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ch = os.path.join(root, "source", "chapters")
+    files = sorted(glob.glob(os.path.join(ch, "ch*.tex")))
     total = 0
-    for path in sorted(glob.glob("source/chapters/ch*.tex")):
-        if dry:
-            src = open(path, encoding="utf-8").read()
-            n = sum(1 for e, _ in TERMS if "\\idx{%s}" % e not in src)
-        else:
-            n = mark_file(path)
-        if n:
-            print("%-30s %3d marks" % (path, n))
-        total += n
-    print("total marks:", total)
+    for path in files:
+        with open(path, "r", encoding="utf-8") as handle:
+            text = handle.read()
+        text = strip_marks(text)
+        lines = text.split("\n")
+        # A verbatim region is literal: a mark placed inside it would be
+        # printed as text, and would not be an index mark at all.
+        verbatim = False
+        in_table = False
+        for entry, pattern in TERMS:
+            placed = False
+            for n, line in enumerate(lines):
+                if verbatim:
+                    if VERB_END.search(line):
+                        verbatim = False
+                    continue
+                if VERB_START.search(line):
+                    verbatim = True
+                    continue
+                if in_table:
+                    if TABLE_END.search(line):
+                        in_table = False
+                    continue
+                if TABLE_START.search(line):
+                    in_table = True
+                    continue
+                if BLOCKED.search(line):
+                    continue
+                # Never place a mark inside a mark that is already
+                # there. A nested index is a runaway recursion.
+                spans = [m.span() for m in MARK.finditer(line)]
+                match = None
+                for candidate in re.finditer(_bounded(pattern), line):
+                    if any(a <= candidate.start() < b for a, b in spans):
+                        continue
+                    match = candidate
+                    break
+                if not match:
+                    continue
+                lines[n] = (line[:match.end()]
+                            + ("\\idx{%s}" % entry)
+                            + line[match.end():])
+                placed = True
+                break
+            if placed:
+                total += 1
+        text = "\n".join(lines)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+    print("marks inserted:", total)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

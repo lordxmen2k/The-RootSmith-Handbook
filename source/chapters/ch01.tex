@@ -1,6 +1,11 @@
 % =====================================================================
 %  Chapter 1 — The Three Permissions You Were Never Given
 % =====================================================================
+\part{Why You Might Want Your Own Anchor}
+\thispagestyle{opener}
+% The anchor, the clock, and what a self-hosted trust
+domain is for.
+
 \chapter{The Three Permissions You Were Never Given}
 \label{ch:permissions}
 
@@ -30,7 +35,7 @@ the alternative costs.
 \section{The permission to say a certificate is valid}
 
 Every TLS connection you have ever made rests on a chain of signatures that
-begins at a root certificate compiled into a program on your machine. Somebody
+begins at a root certificate\idx{Root certificate} compiled into a program on your machine. Somebody
 decided that the bytes in that file constitute a trusted statement about the
 identity of a server. Nobody elected them. They were selected by a commercial
 arrangement, and their continuing authority is a matter of policy that is
@@ -66,9 +71,9 @@ more rigorous than ``on a shelf in the server room''.
 trusted by your software and nothing else. No browser will accept it. Any tool
 that validates against a system trust store --- most enterprise proxies, most
 mail clients, most mobile operating systems --- will reject it. This is not a
-bug in your implementation; it is the definition of a private trust domain.
+bug in your implementation; it is the definition of a private trust domain\idx{Trust domain}.
 
-\textbf{You inherit the whole problem.} A public CA handles revocation,
+\textbf{You inherit the whole problem.} A public CA handles revocation\idx{Revocation},
 key rollover, audit, incident response and the boring work of keeping a
 registry. You now handle all of it, for a population of keys small enough to
 know by name.
@@ -103,7 +108,7 @@ the second one depends on the first being honest.
 
 RootSmith does not touch DNS. It is not that the problem is hard --- DNSSEC
 exists, and there is a live standards-track effort to give it
-post-quantum signatures --- but that the problem is \emph{about names}, and
+post-quantum\idx{Post-quantum cryptography} signatures --- but that the problem is \emph{about names}, and
 RootSmith's whole design decision is that names are not its business. The
 design assumes that the parties already know how to reach each other, which
 is true of a clinic's internal services, a law firm's document server, and a
@@ -126,7 +131,7 @@ cases since.
 
 The mechanism is sound and it is genuinely useful. It is also, for almost
 every organisation that would want it, a dependency on somebody else's
-infrastructure: the attestation service, the confidential-computing platform,
+infrastructure: the attestation service\idx{Attestation, remote}, the confidential-computing platform,
 the cloud's key-management service, or a hardware vendor's equivalent. And
 attestation answers a question that is easy to confuse with the one you
 actually have. It answers \emph{is this machine in the expected state?}. It
@@ -136,7 +141,7 @@ not answer \emph{did the model read what it says it read?}.
 RootSmith's answer to the third permission is not to answer it. There is no
 attestation service in the design, and the threat model says so in as many
 words: a compromised endpoint defeats everything in the book, because if the
-attacker owns the machine they own the model, the keystore and the plaintext.
+attacker owns the machine they own the model, the keystore\idx{Keystore} and the plaintext.
 The design's answer is to make that window as small as possible by keeping the
 signing key on separate hardware --- which is Chapter~\ref{ch:keystore} --- and
 to be explicit that the remainder is the operator's problem.
@@ -181,7 +186,7 @@ for PKI & None; Certificate Transparency already provides the append-only
 public log, and it is not a blockchain \\
 \addlinespace
 Commercial HSM or KMS & A cloud service holds the key & Optional; the
-\code{KeyCustody} interface is the seam where hardware goes \\
+\texttt{KeyCustody} interface is the seam where hardware goes \\
 \bottomrule
 \end{tabularx}
 \caption{The dependency ledger. Every row names a party whose permission is
@@ -215,7 +220,7 @@ private PKI for the world's benefit.
 public chain of trust is the thing this design gives up. If a regulator, an
 insurer or a counterparty has to check your signature with software you do not
 control, you need a public infrastructure for it --- and the right answer is
-Certificate Transparency, RFC~6962 and RFC~9162, which is append-only,
+Certificate Transparency\idx{Certificate Transparency}, RFC~6962 and RFC~9162, which is append-only,
 publicly auditable, and already deployed.
 
 \textbf{If you cannot hold a root key offline.} The anchor is the entire

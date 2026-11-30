@@ -118,6 +118,20 @@
   breaksymbolright={},
   fontsize=\footnotesize
 }
+% The recustom above does not take effect in this installation: a
+% verbatim block comes out at the normal size and does not break, and a
+% command line then runs off the measure. An explicitly defined
+% environment does work, which is what the earlier book used for its
+% long quotations.
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={},
+  breaksymbolright={},
+  fontfamily=tt,
+  baselinestretch=1.0
+}
 % XeTeX performs character protrusion itself, from the font's own tables.
 % microtype's protrusion tables are meant for pdfTeX, and its inheritance
 % list for the TU encoding asks for slots that a Unicode encoding does not
@@ -388,7 +402,7 @@
   pdftitle={The RootSmith Handbook: You Are the Certificate Authority, and Your Agent Is Not},
   pdfauthor={Gerald Enrique Nelson Mc Kenzie},
   pdfsubject={Building and running a self-hosted post-quantum trust domain: a root you forge, a channel you control, sealed data you can rewrap, and an AI agent kept outside the authority},
-  pdfkeywords={post-quantum cryptography; ML-KEM; ML-DSA; SLH-DSA; X25519; hybrid key exchange; trust anchor; certificate authority; self-hosted security; reference monitor; AI agent security; prompt injection; key custody; PKCS#11; hardware security module; certificate transparency; audit log; RFC 10024; FIPS 203; FIPS 204; FIPS 205},
+  pdfkeywords={post-quantum cryptography; ML-KEM; ML-DSA; SLH-DSA; X25519; hybrid key exchange; trust anchor; certificate authority; self-hosted security; reference monitor; AI agent security; prompt injection; key custody; PKCS\#11; hardware security module; certificate transparency; audit log; RFC 10024; FIPS 203; FIPS 204; FIPS 205},
   pdfcreator={Tico Internet LLC},
   colorlinks=true,
   linkcolor=accent, citecolor=accent, urlcolor=accent,

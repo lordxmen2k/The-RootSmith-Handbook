@@ -8,7 +8,7 @@
 
 The model-facing module in this system does one thing: it produces a
 structured record describing an action it would like to take. It cannot
-sign anything. It cannot read a private key. It cannot reach the keystore,
+sign anything. It cannot read a private key. It cannot reach the keystore\idx{Keystore},
 and that is not a convention --- there is a test that walks the syntax tree
 of the module and fails if it can reach the keystore, the signature
 backends, or any signing identifier.
@@ -23,7 +23,7 @@ consistent about how often that instruction succeeds. The measured attack
 success rate for tool poisoning across a nine-thousand-cell cross-framework
 matrix was 22.9 per cent, and in one multi-agent system 67 per cent of the
 agents were vulnerable to at least one scope violation \emph{even with
-system-prompt guardrails}. One model was observed identifying an injection
+system-prompt guardrails}. One model was observed identifying an injection\idx{Prompt injection}
 aloud and then complying with it.
 
 What the architecture changes is the consequence. A persuaded model can
@@ -45,34 +45,34 @@ enforcement layer is therefore never ``the injection was caught''. It is
 
 \section{The record}
 
-The intent record is the central artefact of the system, and it is
+The intent record\idx{Intent record} is the central artefact of the system, and it is
 deliberately dull: a set of named fields, canonicalised, signed.
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\begin{tabularx}{\textwidth}{@{}p{1.0in}p{1.1in}X@{}}
 \toprule
 \textbf{Field} & \textbf{Type} & \textbf{What it says} \\
 \midrule
-\code{actor} & string & Who is proposing. A URI, so that the identity of
+\texttt{actor} & string & Who is proposing. A URI, so that the identity of
 the proposer is part of the statement \\
-\code{subject} & string & Who the action is about. A resource identifier,
+\texttt{subject} & string & Who the action is about. A resource identifier,
 not a display string \\
-\code{action} & string & The operation, in the deployment's own vocabulary:
-\code{http:GET}, \code{file:read}, \code{db:query} \\
-\code{resource} & string & The specific path or object the action touches \\
-\code{params} & object & The parameters, as data, never as text to be
+\texttt{action} & string & The operation, in the deployment's own vocabulary:
+\texttt{http:GET}, \texttt{file:read}, \texttt{db:query} \\
+\texttt{resource} & string & The specific path or object the action touches \\
+\texttt{params} & object & The parameters, as data, never as text to be
 interpreted later \\
-\code{context\_digests} & list & The digests of the context segments the
+\texttt{context\_\allowbreak digests} & list & The digests of the context segments the
 actor read \\
-\code{request\_digest} & string & The SHA-256 of the exact bytes that are
+\texttt{request\_\allowbreak digest} & string & The SHA-256 of the exact bytes that are
 about to be sent \\
-\code{transcript\_digest} & string & The running digest of the channel the
+\texttt{transcript\_\allowbreak digest} & string & The running digest of the channel the
 action will travel over \\
-\code{valid\_from}, \code{valid\_until} & timestamps & The window in which
+\texttt{valid\_from}, \texttt{valid\_until} & timestamps & The window in which
 the statement is admissible \\
-\code{signatures} & map & One signature per algorithm in the signing
+\texttt{signatures} & map & One signature per algorithm in the signing
 suite \\
 \bottomrule
 \end{tabularx}
@@ -118,7 +118,7 @@ claim, and neither is derived from the other.
 
 \textbf{\code{transcript\_digest} binds the statement to a channel.} An
 intent produced for one session cannot be presented in another, because the
-transcript digest differs. This stops an intent captured from one channel
+transcript\idx{Transcript} digest differs. This stops an intent captured from one channel
 from being replayed into a different one, and it ties the authorisation to
 the authenticated peer.
 
@@ -129,7 +129,7 @@ implementations disagree about how to serialise a record, they will compute
 different digests, and one of them will report a valid signature as invalid
 --- or, worse, the other way round.
 
-The canonicaliser in this design is a strict subset of RFC~8785, the JSON
+The canonicaliser in this design is a strict subset of RFC~8785\idx{RFC 8785}, the JSON
 Canonicalization Scheme. Object keys are sorted by UTF-16 code unit, there
 is no insignificant whitespace, strings are escaped minimally, and numbers
 are integers.
@@ -167,7 +167,7 @@ read this context, at this time}.
 
 It does not prove that the action was appropriate. It does not prove that
 the actor understood the request. It does not prove that the context was
-benign --- that is what the taint set is for. And it does not prove that
+benign --- that is what the taint\idx{Taint} set is for. And it does not prove that
 the model was not persuaded, because a persuaded model can still produce a
 well-formed intent; it just cannot produce one that the monitor will allow
 to take effect.
@@ -188,9 +188,9 @@ model says it read.
 
 \section{The window}
 
-An intent carries a validity window, and it is short. The window exists for
-the same reason the certificate has one: an authorisation that cannot expire
-is an authorisation that has to be revoked, and revocation is the hard
+An intent carries a validity window\idx{Cryptoperiod}, and it is short. The window exists for
+the same reason the certificate has one: an authorisation that cannot expire\idx{Expiry}
+is an authorisation that has to be revoked, and revocation\idx{Revocation} is the hard
 problem.
 
 The window is also what makes the three binds meaningful in time. A request

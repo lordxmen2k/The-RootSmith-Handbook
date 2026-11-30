@@ -10,7 +10,7 @@ The security of the whole system depends on one separation: the component
 that \emph{proposes} an action must not be able to \emph{sign} it.
 
 In this design that separation is a module boundary, and the module boundary
-is enforced by a test rather than by a convention. The keystore is the only
+is enforced by a test rather than by a convention. The keystore\idx{Keystore} is the only
 module in the project that reads private key material. The model-facing
 module does not import it --- and a test walks the syntax tree of the
 model-facing module, resolves its imports, and fails if it can reach the
@@ -42,19 +42,19 @@ reading a private one.
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l X@{}}
+\begin{tabularx}{\textwidth}{@{}p{1.45in}X@{}}
 \toprule
 \textbf{Operation} & \textbf{What it does} \\
 \midrule
-\code{put\_suite} & Store one or more secret keys under a single identity,
+\texttt{put\_suite} & Store one or more secret keys under a single identity,
 with the matching public keys \\
-\code{put} & Store a single secret key \\
-\code{ids} & The identities in the keystore \\
-\code{suite\_for} & The algorithms recorded for one identity \\
-\code{public\_key}, \code{public\_keys} & The public half, without touching
+\texttt{put} & Store a single secret key \\
+\texttt{ids} & The identities in the keystore \\
+\texttt{suite\_for} & The algorithms recorded for one identity \\
+\texttt{public\_key}, \texttt{public\_keys} & The public half, without touching
 the secret \\
-\code{secret} & The secret bytes. Only the keystore calls this \\
-\code{sign}, \code{sign\_with} & Sign with the first algorithm in the
+\texttt{secret} & The secret bytes. Only the keystore calls this \\
+\texttt{sign}, \texttt{sign\_with} & Sign with the first algorithm in the
 suite, or with every algorithm in it \\
 \bottomrule
 \end{tabularx}
@@ -129,22 +129,22 @@ hardware move possible.
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l X@{}}
+\begin{tabularx}{\textwidth}{@{}p{1.45in}X@{}}
 \toprule
 \textbf{Method} & \textbf{Contract} \\
 \midrule
-\code{public\_key(key\_id)} & The public key of the first algorithm in the
+\texttt{public\_\allowbreak key(key\_\allowbreak id)} & The public key of the first algorithm in the
 identity's suite \\
-\code{public\_keys(key\_id)} & Every public key for the identity, by
+\texttt{public\_\allowbreak keys(key\_\allowbreak id)} & Every public key for the identity, by
 algorithm \\
-\code{sign(key\_id, message)} & A signature under the first algorithm in the
+\texttt{sign(key\_\allowbreak id, message)} & A signature under the first algorithm in the
 suite \\
-\code{sign\_with(key\_id, message)} & One signature per algorithm in the
+\texttt{sign\_\allowbreak with(key\_\allowbreak id, message)} & One signature per algorithm in the
 suite, by algorithm name \\
-\code{algorithms()} & Every algorithm in the keystore \\
+\texttt{algorithms()} & Every algorithm in the keystore \\
 \bottomrule
 \end{tabularx}
-\caption{The \code{KeyCustody} interface. Five methods, and none of them
+\caption{The \texttt{KeyCustody} interface. Five methods, and none of them
 returns a secret. A backend that holds keys in hardware implements the same
 five methods and the rest of the system is unchanged.}
 \label{tab:custody}
@@ -153,7 +153,7 @@ five methods and the rest of the system is unchanged.}
 The design decision that makes this seam work is that \textbf{no method
 returns secret key material}. \code{sign} takes a message and returns a
 signature; it does not return the key. A backend that holds the key in an
-HSM cannot do otherwise, because the key does not leave the device --- and
+HSM\idx{Hardware security module} cannot do otherwise, because the key does not leave the device --- and
 an interface that required the secret to be readable would make every
 hardware backend impossible.
 
@@ -163,7 +163,7 @@ the key can stay where it is.
 \section{Moving it behind a PKCS\#11 token}
 
 When the deployment grows up, the backend changes and nothing above it
-does. The target is a PKCS\#11 token or an HSM, and the standard that
+does. The target is a PKCS\idx{PKCS number 11}\#11 token or an HSM, and the standard that
 governs them is PKCS\#11 v3.1 from OASIS, with RFC~7512 specifying the URI
 scheme for naming objects in such a device.
 
@@ -173,18 +173,18 @@ wants to implement it should not have to derive it.
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\begin{tabularx}{\textwidth}{@{}p{1.05in}p{1.45in}X@{}}
 \toprule
-\textbf{\code{KeyCustody}} & \textbf{PKCS\#11} & \textbf{Notes} \\
+\textbf{\texttt{KeyCustody}} & \textbf{PKCS\#11} & \textbf{Notes} \\
 \midrule
-\code{public\_keys} & \code{C\_GetAttributeValue} on the public key
+\texttt{public\_keys} & \texttt{C\_\allowbreak GetAttributeValue} on the public key
 objects & The public key is normally stored as a separate object, or
 derivable from the certificate \\
-\code{sign} & \code{C\_SignInit} then \code{C\_Sign} & The mechanism
+\texttt{sign} & \texttt{C\_SignInit} then \texttt{C\_Sign} & The mechanism
 identifies the algorithm; some tokens require a per-mechanism key \\
-\code{sign\_with} & the same, once per mechanism & A composite signature is
+\texttt{sign\_with} & the same, once per mechanism & A composite signature is
 two calls, not one \\
-\code{algorithms()} & the token's mechanism list & The token may not
+\texttt{algorithms()} & the token's mechanism list & The token may not
 support every algorithm the interface names \\
 \bottomrule
 \end{tabularx}
@@ -197,7 +197,7 @@ mechanism.}
 Four things about this mapping are worth knowing before attempting it.
 
 \textbf{The private key is non-extractable and the mechanism is set.} A
-token that will hold an SLH-DSA key has to be told that the key is
+token that will hold an SLH-DSA\idx{SLH-DSA} key has to be told that the key is
 sensitive and not extractable; most devices default to extractable for
 backwards compatibility, which is exactly the wrong default here.
 
@@ -207,7 +207,7 @@ is fine. For anything in a hot loop, it is not, and the design should not
 put one there.
 
 \textbf{Not every token supports the algorithms.} A device that predates
-the post-quantum standards will have no mechanism for ML-DSA, let alone
+the post-quantum\idx{Post-quantum cryptography} standards will have no mechanism for ML-DSA\idx{ML-DSA}, let alone
 SLH-DSA. The interface's \code{algorithms()} method exists so that the
 deployment can find out, and so that the failure is a configuration error
 found at start-up rather than a signing error found in production.

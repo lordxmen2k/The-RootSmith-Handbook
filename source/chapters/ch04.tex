@@ -7,8 +7,8 @@
 \section{The problem with a good conjecture}
 
 The previous chapter ended with a caveat that is easy to skip and expensive
-to ignore. ML-KEM and ML-DSA are secure because a deep reduction connects
-breaking them to breaking a worst-case lattice problem, and because that
+to ignore. ML-KEM\idx{ML-KEM} and ML-DSA\idx{ML-DSA} are secure because a deep reduction connects
+breaking them to breaking a worst-case lattice\idx{Lattice, module} problem, and because that
 lattice problem is \emph{believed} to be hard.
 
 Believed. Not proved.
@@ -20,7 +20,7 @@ those beliefs and a hash function's collision resistance is that the latter
 has a long, clean history of analysis and no known structural attack, while
 the former have shorter histories and a persistent trickle of small advances.
 For a certificate that will be verified for five years, none of this
-matters much. For a root certificate that must remain verifiable for
+matters much. For a root certificate\idx{Root certificate} that must remain verifiable for
 decades --- or for an audit seal that must remain verifiable after the
 migration that makes lattice signatures unsafe --- it matters a great deal.
 
@@ -32,7 +32,7 @@ the state to forge. This is the reason the field has both \emph{stateful}
 schemes, which track which one-time keys have been used and refuse to reuse
 them, and \emph{stateless} schemes, which do not have to.
 
-SLH-DSA is stateless. Its price is size: the signatures are large, and they
+SLH-DSA\idx{SLH-DSA} is stateless. Its price is size: the signatures are large, and they
 grow with the security category.
 
 \section{What SLH-DSA is made of}
@@ -77,7 +77,7 @@ the hash is hard to invert.}
 
 \section{The claim, quoted}
 
-FIPS 205 §11 does something unusual, and it is the most important paragraph
+FIPS 205\idx{FIPS 205} §11 does something unusual, and it is the most important paragraph
 in the standard. Rather than describing its parameter sets in bits of
 security, it makes a resource claim:
 
@@ -137,29 +137,30 @@ check it separately.
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l c c c c@{}}
+\begin{tabularx}{\textwidth}{@{}p{1.6in}c c c@{}}
 \toprule
 \textbf{Parameter set} & \textbf{Category} & \textbf{Public key} &
-\textbf{Signature} & \textbf{Notes} \\
+\textbf{Signature} \\
 \midrule
-SLH-DSA-SHA2-128s & 1 & 32 B & 7\,856 B & the set used for audit seals \\
+SLH-DSA-SHA2-128s & 1 & 32 B & 7\,856 B \\
 \addlinespace
-SLH-DSA-SHA2-128f & 1 & 32 B & 17\,088 B & faster, larger \\
+SLH-DSA-SHA2-128f & 1 & 32 B & 17\,088 B \\
 \addlinespace
-SLH-DSA-SHA2-192s & 3 & 48 B & 16\,224 B & \\
+SLH-DSA-SHA2-192s & 3 & 48 B & 16\,224 B \\
 \addlinespace
-SLH-DSA-SHA2-192f & 3 & 48 B & 35\,664 B & \\
+SLH-DSA-SHA2-192f & 3 & 48 B & 35\,664 B \\
 \addlinespace
-SLH-DSA-SHA2-256s & 5 & 64 B & 29\,792 B & \\
+SLH-DSA-SHA2-256s & 5 & 64 B & 29\,792 B \\
 \addlinespace
-SLH-DSA-SHA2-256f & 5 & 64 B & 49\,856 B & the largest \\
+SLH-DSA-SHA2-256f & 5 & 64 B & 49\,856 B \\
 \bottomrule
 \end{tabularx}
 \caption{Six of the twelve SLH-DSA parameter sets, from Table 2 of FIPS 205.
 The \emph{s} sets use a smaller tree and produce shorter signatures; the
-\emph{f} sets use a larger tree, sign faster, and produce longer signatures.
-The SHA2 and SHAKE variants differ only in the hash function: SHA2 uses
-SHA-256 and SHA-512, SHAKE uses the extendable-output functions.}
+\emph{f} sets use a larger tree, sign faster, and produce longer
+signatures. The SHA2 and SHAKE variants differ only in the hash function:
+SHA2 uses SHA-256 and SHA-512, SHAKE uses the extendable-output functions.
+The first row is the set this design uses, for the audit seal.}
 \label{tab:sldsa}
 \end{table}
 
@@ -181,7 +182,7 @@ The design in this book draws a single line and never crosses it.
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\begin{tabularx}{\textwidth}{@{}p{1.35in}p{1.25in}X@{}}
 \toprule
 \textbf{Use} & \textbf{Scheme} & \textbf{Reason} \\
 \midrule
@@ -207,15 +208,15 @@ provable one where it is not.}
 \label{tab:split}
 \end{table}
 
-The classical half of the composite deserves a note of its own, and it is
+The classical half\idx{Classical half} of the composite deserves a note of its own, and it is
 covered in Chapter~\ref{ch:classical}. A composite signature under a policy
 of ``all'' is at least as strong as its strongest member: breaking it
 requires breaking both. That is what makes a certificate usable by software
 that has not yet learned ML-DSA, and it is why the design does not simply
-replace Ed25519 and call it a day.
+replace Ed25519\idx{Ed25519} and call it a day.
 
-But a composite signature under a policy of ``any'' is only as strong as its
-weakest member, which after a cryptographically relevant quantum computer
+But a composite signature\idx{Composite signature} under a policy of ``any'' is only as strong as its
+weakest member, which after a cryptographically relevant quantum computer\idx{CRQC}
 exists is the classical one. The RootSmith implementation refuses to
 construct an ``any'' suite that contains no quantum-resistant member, and
 Chapter~\ref{ch:root} explains why the operator must not choose ``any'' on a
@@ -224,11 +225,11 @@ mixed suite either.
 \section{The one thing this does not buy}
 
 Using SLH-DSA for the root and the seal does not make the system
-``post-quantum forever''. It makes two specific artefacts verifiable for as
+``post-quantum\idx{Post-quantum cryptography} forever''. It makes two specific artefacts verifiable for as
 long as hash functions hold.
 
 Everything else in the design is still doing ordinary work: the channel's
-forward secrecy depends on ML-KEM's security, which is conjectural; the
+forward secrecy\idx{Forward secrecy} depends on ML-KEM's security, which is conjectural; the
 monitor's integrity depends on the hash chain and on the signature over the
 intent, which is a composite with a classical half. The claim the design
 makes is therefore \emph{scoped}: the artefacts whose verification must
