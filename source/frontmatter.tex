@@ -1,0 +1,323 @@
+% =====================================================================
+%  The RootSmith Handbook
+%  Front matter: half-title, title page, copyright, public content
+%  notice, dedication, epigraph, contents, figures, tables, preface,
+%  how to use.
+% =====================================================================
+
+% ---- Half-title ---------------------------------------------------------
+\pagestyle{plain}
+\clearpage
+\thispagestyle{empty}
+\vspace*{1.15in}
+{\sffamily\fontsize{22}{26}\selectfont\color{txt}\bookTitle\par}
+\vspace{10pt}
+{\sffamily\fontsize{11}{14}\selectfont\color{txtdim}\bookSubtitle\par}
+\vfill
+{\sffamily\small\color{txtdim}\bookAuthor\par}
+\vspace{6pt}
+{\sffamily\small\color{txtdim}\bookImprint\par}
+\clearpage
+
+% ---- Title page ---------------------------------------------------------
+\clearpage
+\thispagestyle{empty}
+\vspace*{0.62in}
+{\sffamily\fontsize{25}{29}\selectfont\bfseries\color{txt}\bookTitle\par}
+\vspace{12pt}
+{\sffamily\fontsize{12}{16}\selectfont\color{accent}\bookSubtitle\par}
+\vspace{22pt}
+\noindent{\color{accent}\rule{\textwidth}{1.8pt}}\par
+\vspace{18pt}
+{\sffamily\large\color{txt}\bookAuthor\par}
+\vspace{6pt}
+{\sffamily\small\color{accent}On running your own post-quantum trust domain,
+and on keeping an AI agent outside it\par}
+\vspace{8pt}
+{\sffamily\color{txtdim}\bookImprint, publisher\par}
+\vspace{4pt}
+{\sffamily\color{txtdim}\bookEdition\par}
+\vspace{18pt}
+{\sffamily\small\color{txtdim}
+Facts current as of \bookFactsDate.\par}
+\vfill
+\clearpage
+
+% ---- Copyright page -----------------------------------------------------
+\clearpage
+\thispagestyle{plain}
+\noindent{\sffamily\bfseries\color{txt}\bookTitle}\par
+\noindent{\sffamily\small\color{txtdim}\bookSubtitle}\par
+\vspace{14pt}
+\noindent\rule{\textwidth}{0.4pt}\par
+\vspace{14pt}
+\noindent{\color{txtdim}
+Copyright \textcopyright\ \bookCopyright\ \bookAuthor. All rights reserved.\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+\bookImprint, publisher.\par}
+\vspace{4pt}
+\noindent{\color{txtdim}
+Edition: \bookEdition.\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+Subject headings: Computer security; Cryptography; Public key cryptography;
+Post-quantum cryptography; Trust management; AI agents -- Security;
+Key management; Hardware security modules; Audit trails.\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+Licence. This work is published under the Apache License, Version 2.0. The complete
+licence text is available at apache.org/licenses/LICENSE-2.0. The book may be copied,
+modified and redistributed, including for commercial purposes, provided that this
+notice and the attribution required by the licence are retained.\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+DOI: \bookDOI.\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+ISBN: 978-1-0000-0000-0 (placeholder; to be assigned on publication).\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+Source code. The sources of this book, the build scripts, the research ledger and
+the figures are published at \texttt{\bookRepository}.\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+Attribution. This book describes a software system, RootSmith, and the standards
+that system is built on. The standards are the work of the National Institute of
+Standards and Technology, which published FIPS 203, FIPS 204 and FIPS 205 on
+13 August 2024 and NIST IR 8547 on 27 October 2026; and of the Internet
+Engineering Task Force, whose Transport Layer Security, Internet Engineering Task
+Force security area and LAMPS working groups published the RFCs and drafts cited
+throughout. The measurements in Part~V are drawn from the published agent-security
+literature, and every one of them is attributed to the paper that reports it. This
+book reads that work, explains the system it describes, and reports what it
+establishes and what it does not.\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+Disclaimer. RootSmith is an independent implementation of a small set of
+protocols. It has not been audited. Its author is not a cryptographer, and the
+book does not pretend otherwise: where a claim rests on a standard, the standard
+is cited; where it rests on the author's implementation, the implementation is
+named and the code is published so that a reader can check it. Nothing here is
+advice on the law, on compliance, or on the security of any particular
+deployment.\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+A note on the code. The system described here changes. Where this book states a
+behaviour of the software, that behaviour was checked against the source at the
+commit named in the repository, and where the software's own documentation and its
+source disagreed, the book follows the source and the documentation was
+corrected. Sizes, key lengths and standard numbers are dated where they appear.\par}
+\vspace{10pt}
+\noindent{\color{txtdim}
+Facts current as of \bookFactsDate. Statements that are likely to change --- the
+standards, the transition schedules, the browser and library defaults, the
+measured injection rates --- are date-stamped where they appear. Nothing in this
+book should be read as a statement about events after that date.\par}
+\vspace{8pt}
+\noindent{\color{accent}\rule{\textwidth}{0.4pt}}\par
+\vspace{8pt}
+\clearpage
+
+% ---- Public content notice ---------------------------------------------
+\clearpage
+\thispagestyle{empty}
+\begin{notice}{Public content notice}
+This book is about cryptographic security and about the authorisation of software
+that acts on its own. It is published in full, in public, and in the open.
+
+Every fact in it comes from a public source: a standard published by NIST or the
+IETF, a peer-reviewed paper or a preprint, an institutional publication, or the
+published source code of the software it describes. Nothing here is classified,
+restricted, or derived from any non-public material, and nothing in it is
+operational intelligence about any real deployment.
+
+The system described here is defensive. It exists so that a person or an
+organisation can hold their own cryptographic trust anchor and keep an
+artificial-intelligence agent inside a boundary the agent cannot cross. It is
+published under the Apache License, Version 2.0, free for educational and
+research use and for commercial use, with attribution.
+
+Two things a reader should know before starting. First, the software has not been
+audited by anyone but its author; it is not suitable for the public internet as
+it stands. Second, the design does not make an AI agent safe. It makes the
+consequences of a compromised agent smaller, and it is explicit about which
+consequences remain.
+\end{notice}
+\clearpage
+
+% ---- Dedication ---------------------------------------------------------
+\clearpage
+\thispagestyle{empty}
+\vspace*{1.6in}
+{\sffamily\large\color{txtdim}
+For the person who has to answer for the key.\par}
+\vspace{6pt}
+{\sffamily\large\color{txtdim}
+And for the agent that cannot.\par}
+\clearpage
+
+% ---- Epigraph ------------------------------------------------------------
+\clearpage
+\thispagestyle{empty}
+\vspace*{1.35in}
+{\sffamily\itshape\fontsize{12}{17}\selectfont\color{txtdim}
+``Instead, security strength is not described by a single number, such as
+`128 bits of security.'\,''\par}
+\vspace{14pt}
+{\sffamily\small\color{txtdim}
+--- NIST, \emph{FIPS 205: Stateless Hash-Based Digital Signature Standard},
+\S11, 13 August 2024\par}
+\vspace{30pt}
+{\sffamily\small\color{txtdim}
+That sentence is about a hash-based signature. This book is about the other
+kind of claim --- the ones people make about whole systems --- and about the
+distance between the two.\par}
+\clearpage
+
+% ---- Contents -----------------------------------------------------------
+\clearpage
+\thispagestyle{plain}
+\tableofcontents
+\clearpage
+
+% ---- List of figures ----------------------------------------------------
+\clearpage
+\thispagestyle{plain}
+\listoffigures
+\clearpage
+
+% ---- List of tables -----------------------------------------------------
+\clearpage
+\thispagestyle{plain}
+\listoftables
+\clearpage
+
+% ---- Preface ------------------------------------------------------------
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+\markboth{Preface}{Preface}
+
+Three ordinary things happen when a small organisation wants to secure its own
+data. It buys a certificate from a certificate authority. It configures a domain
+name through a registrar and a DNS operator. And it asks a cloud provider to
+attest that its machine is trustworthy. Each of those is a reasonable
+arrangement, and each of them is somebody else's decision about who may say
+that a piece of data is legitimate.
+
+This book is about the arrangement where none of those three parties exist.
+Not as a protest, and not as an assertion that the public web is broken --- it
+is not, and the WebPKI does something genuinely difficult. The claim is
+narrower: that a clinic with three hundred thousand patient records, or a law
+firm with a matter nobody may read, can hold its own root of trust, run its own
+post-quantum channel and its own sealed vault on that root, and keep an
+artificial-intelligence agent inside a boundary the agent cannot argue with ---
+without a certificate authority, a browser root store, a cloud attestation
+service, a consensus network, a commercial key-management service, or a model
+provider being paid anything at all.
+
+That system exists. It is called RootSmith, it is open source, and it is
+published with this book. The book is its handbook.
+
+\begin{quote}
+\textbf{What this book is.} It is a working description of a complete
+security architecture: the mathematics of the primitives it uses, the exact
+contents of every record it writes, the protocol its two peers speak, the
+reference monitor that decides whether an action is permitted, the seam where
+the private keys live, and the operational discipline of running all of it
+without a vendor. It is written so that an engineer can implement the system
+from the description, and so that the person responsible for the data can
+understand what they are signing up for.
+\end{quote}
+
+The method is the same one used for the other books in this series, and it is
+worth stating because it governs everything that follows.
+
+\textbf{First, the standards are the primary record, and they are read in the
+original.} FIPS 203, FIPS 204 and FIPS 205 are the three post-quantum
+standards, published on 13 August 2024; NIST IR 8547, final in October 2026, is
+the transition instruction that followed them. Every parameter, every size and
+every security claim in Part~II is quoted out of the standard that states it,
+not out of a summary of it. The RFCs are read the same way. Where this book
+says a key is 1,184 bytes, that is FIPS 203, Table 3, and the reader can
+check it.
+
+\textbf{Second, the code is the primary record for the software.} Where the
+book describes what the system does, that description was checked against the
+source. That check found a real disagreement: the project's own threat model
+claimed that the channel had no forward secrecy and named an unimplemented fix,
+when in fact the channel had generated ephemeral agreement keys from the first
+commit and the fix was already there. The documentation was wrong and has been
+corrected. The book follows the code.
+
+\textbf{Third, the agent half of the problem is settled by measurement, not by
+opinion.} The literature on prompt injection is large and much of it is
+exhilarating rather than useful. What this book uses is the subset that
+measures defences: the cross-framework poisoning study, the privilege-control
+work that shows what a deterministic policy layer achieves, the adaptive
+evaluation that shows what it does not achieve, and the standards-track
+proposals that show where the industry thinks the boundary should go.
+
+\begin{seamnote}{The sentence this book is built around}
+A deterministic reference monitor does not stop a model from being persuaded.
+It stops a persuaded model from producing an effect. The difference is the
+whole argument, and it is worth being precise about, because the popular
+version of this claim --- ``the system detects the injection'' --- is not
+something the published literature supports, and the honest version ---
+``the injection could not have produced an unauthorised effect'' --- is.
+\end{seamnote}
+
+A reader who wants the shape of the book in one sentence: Part~I says why the
+anchor is the product, Part~II explains the primitives from first principles,
+Part~III builds the trust domain and the boundary around the agent, Part~IV
+takes the protocols apart frame by frame, and Part~V is the part to read if
+you want to run the thing.
+
+Two claims this book will not make, stated here so that a reader can hold it
+to them. It will not say the software is audited, because it is not. And it
+will not say the design is safe, because ``safe'' is not a property any system
+has; it will say what the system stops, what it does not stop, and what you
+have to do yourself.
+
+% ---- How to Use This Book ------------------------------------------------
+\chapter*{How to Use This Book}
+\addcontentsline{toc}{chapter}{How to Use This Book}
+\markboth{How to Use This Book}{How to Use This Book}
+
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,
+  labelsep=0pt,font=\sffamily\bfseries\small,itemsep=6pt]
+
+\item[\textbf{If you want to run it.}]
+Chapter~\ref{ch:zero} is the operating manual: install the backend, refuse to
+let it fall back, forge a root, issue a leaf, propose an intent, sign it, let
+the monitor dispose of it, and put a file behind a real boundary. It is
+written to be followed at a keyboard.
+
+\item[\textbf{If you want to build it.}]
+Parts~II to IV are the specification. The primitives, the certificate format,
+the intent record, the monitor's rules, the channel's frames, the sealed
+envelope and the audit log are each described in enough detail to implement
+independently.
+
+\item[\textbf{If you are responsible for the data.}]
+Read Chapter~\ref{ch:permissions} for what you are taking on,
+Chapter~\ref{ch:deploy} for what it looks like in a clinic, a law firm or a
+research group, and Chapter~\ref{ch:limits} for the ledger of what the design
+does not stop. Read those three and you will know more than most deployments
+of systems that cost ten thousand times more.
+
+\item[\textbf{If you want the agent half.}]
+Chapters~\ref{ch:intent} and~\ref{ch:monitor} are the argument: what a signed
+intent binds, and how a deterministic monitor disposes of a request that a
+model proposed.
+
+\item[\textbf{If you want the cryptography.}]
+Part~II explains the primitives from first principles, with the sizes and the
+security categories taken from the standards themselves, and
+Chapter~\ref{ch:hybrid} explains why the hybrid construction is the right
+answer rather than a compromise.
+
+\item[\textbf{If you are in a hurry.}]
+Chapter~\ref{ch:zero} to run it, Chapter~\ref{ch:monitor} to understand the
+one idea that makes it worth running.
+\end{description}
