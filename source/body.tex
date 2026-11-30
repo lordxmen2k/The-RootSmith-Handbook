@@ -3,8 +3,24 @@
 %  The \part{} commands live in the first chapter file of each part.
 % =====================================================================
 
-\mainmatter
+% The body opens on the next page whatever the parity of the last
+% front-matter page. \mainmatter would insert a blank verso so that
+% the body starts on a right-hand page: correct for a printed book,
+% and a blank page carrying a stray folio in a PDF. The books in this
+% set are a mixture on this point, so the decision is recorded here
+% rather than inherited.
+\clearpage
+\pagenumbering{arabic}
+\makeatletter\@mainmattertrue\makeatother
 \pagestyle{fancy}
+
+% The page break is made above, so \part must not make another one.
+% The break is suppressed for this first use and restored in the first
+% chapter.
+\makeatletter
+\let\rootsmith@part@normal\part
+\def\part{\thispagestyle{plain}\if@twocolumn\onecolumn\@tempswatrue\else\@tempswafalse\fi\null\vfil\secdef\@part\@spart}
+\makeatother
 
 \input{chapters/ch01}   % Part I  — Why
 \input{chapters/ch02}

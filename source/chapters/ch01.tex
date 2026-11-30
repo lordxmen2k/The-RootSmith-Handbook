@@ -2,6 +2,11 @@
 %  Chapter 1 — The Three Permissions You Were Never Given
 % =====================================================================
 \part{Why You Might Want Your Own Anchor}
+% Restore the ordinary part break: the first one was suppressed because
+% the body had already been broken into a new page.
+\makeatletter
+\let\part\rootsmith@part@normal
+\makeatother
 \thispagestyle{opener}
 % The anchor, the clock, and what a trust domain is for.
 

@@ -13,8 +13,8 @@ Agent Is Not*
 
 | | |
 |---|---|
-| Pages | 171 text pages, plus the full-bleed front and back covers (173 leaves) |
-| Words | 37,551 |
+| Pages | 170 text pages, plus the full-bleed front and back covers (172 leaves) |
+| Words | 37,572 |
 | Chapters | 16, in five parts |
 | Figures | 16, all computed from the standards or the code |
 | Tables | 18 |
@@ -51,7 +51,7 @@ imprint, edition, licence and DOI. The back panel carries the blurb.
 | `grep -c 'Warning' main.log` | 0 |
 | `build/geometry_sweep.py` | 0 escaped words, 0 overlapping pairs, 0 stray markers, 0 brace imbalance |
 | Fonts | 10 embedded subsets, no unembedded font |
-| Pages | 173 leaves, every one rendered at 80 dpi and inspected on contact sheets |
+| Pages | 172 leaves, every one rendered at 80 dpi and inspected on contact sheets |
 | Bookmarks | 126 outline entries, matching the contents |
 | Links | 562 annotations, all internal |
 
@@ -108,6 +108,13 @@ sweep, and fixed at the cause.
 13. **The index marker wrote into comment lines.** It now skips them.
     Two of the five part comments had taken marks, and one chapter's
     header comment had taken one.
+14. **A blank verso between the contents and the first part.** The book
+    class starts the body on a right-hand page and inserts a blank verso
+    to do it, which is right for a printed book and is a blank page
+    carrying a stray folio in a PDF. The body now opens on the next page
+    whatever the parity, and the book has no blank pages at all. The
+    books in this set are a mixture on this point; the decision is
+    recorded rather than inherited.
 
 ## 5. One correction to the project this book describes
 
